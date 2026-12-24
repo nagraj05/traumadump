@@ -22,33 +22,19 @@
   }
 }
 .cover-book {
+  position: relative;
   --h: calc(100cqw / 0.72);
   height: var(--h);
   perspective: 900px;
   pointer-events: none;
-  /* Not on the book itself: a filter there would flatten its 3D. */
-  filter: drop-shadow(0 10px 12px rgb(6 10 40 / 0.28));
 }
-.cover-book .book,
-.cover-book .book-cover {
-  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.cover-button:enabled:hover .book,
-.cover-button:focus-visible .book {
-  transform: translateY(-3%) rotateY(-20deg);
-}
-.cover-button:enabled:hover .book-cover,
-.cover-button:focus-visible .book-cover {
-  transform: rotateY(-20deg);
-}
-.cover-button:enabled:active .book {
-  transform: translateY(0) rotateY(-10deg);
-}
-@media (prefers-reduced-motion: reduce) {
-  .cover-book .book,
-  .cover-book .book-cover {
-    transition: none;
-  }
+/* The book's shadow, on its own so the browser needn't redraw it as the cover moves. */
+.cover-book::before {
+  content: "";
+  position: absolute;
+  inset: 6% 2% 0;
+  border-radius: 4px;
+  box-shadow: 0 12px 20px rgb(6 10 40 / 0.42);
 }
 
 /* The year dial: three rows tall, fading towards the top and bottom. */
@@ -112,15 +98,15 @@
   font-weight: 700;
   letter-spacing: -0.035em;
 }
-/* Marks the current month: hangs over the top of the cover. */
+/* Marks the current month: a bookmark hanging out of the bottom. */
 .book-ribbon {
   position: absolute;
-  top: -2%;
+  top: 97%;
   right: 12%;
   width: 11%;
-  height: 24%;
-  background: var(--cover-text);
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+  height: 11%;
+  background: #ffd05c;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%);
 }
 
 /* Page block, set in slightly from the covers. */
@@ -160,7 +146,7 @@
 .book-cover-year {
   font-family: var(--font-hand);
   font-size: calc(var(--h) * 0.1);
-  line-height: 1;
+  line-height: 1.1;
 }
 .book-page {
   position: absolute;
@@ -181,29 +167,43 @@
   backface-visibility: hidden;
 }
 .book-cover-outside {
-  display: flex;
-  flex-direction: column;
-  padding: 9% 7% 8% 15%;
+  padding: 9% 6% 0 15%;
   color: var(--cover-text);
+  background: var(--cover);
   border-radius: 1px 4px 4px 1px;
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
-  background: linear-gradient(
-    to right,
-    color-mix(in oklab, var(--cover), black 20%) 0 1%,
-    var(--cover) 5% 7%,
-    color-mix(in oklab, var(--cover), black 14%) 8%,
-    var(--cover) 9.5%
-  );
 }
 .book-cover-outside svg {
-  width: 62%;
-  margin: auto 0;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+/* The crease by the spine, over the picture. */
+.book-cover-outside::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+  background: linear-gradient(
+    to right,
+    rgb(0 0 0 / 0.22) 0 1%,
+    transparent 5% 7%,
+    rgb(0 0 0 / 0.2) 8%,
+    transparent 10%
+  );
+}
+.book-cover-name,
+.book-cover-year {
+  position: relative;
+  display: block;
 }
 .book-cover-name {
-  font-size: calc(var(--h) * 0.105);
+  font-size: calc(var(--h) * 0.118);
   line-height: 1;
   font-weight: 700;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.05em;
 }
 .book-cover-inside {
   background: color-mix(in oklab, var(--cover), white 45%);

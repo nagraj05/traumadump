@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode, Ref } from "react";
-import { Doodle } from "./doodles";
+import { CoverArt } from "./cover-art";
 import { MONTHS } from "./months";
 
 /**
@@ -45,9 +45,9 @@ export function Book({
         <div className="book-page">{page}</div>
         <div data-cover className="book-cover">
           <div className="book-cover-outside">
-            <span className="book-cover-year">{year}</span>
-            <Doodle month={index} />
+            <CoverArt month={index} />
             <span className="book-cover-name">{month.name}</span>
+            <span className="book-cover-year">{year}</span>
             {ribbon && <i className="book-ribbon" />}
           </div>
           <div className="book-cover-inside" />

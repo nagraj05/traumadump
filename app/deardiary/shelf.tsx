@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useRef, useState, type ReactNode } from "react";
-import { gsap, MOTION_OK, useGSAP } from "../_lib/gsap";
 import { useToday } from "../_lib/use-today";
 import { Book } from "./book";
 import { MONTHS } from "./months";
@@ -9,6 +8,7 @@ import { OpenBook } from "./open-book";
 import "./shelf.css";
 import { SignOutButton } from "./sign-out";
 import { ThemePicker } from "./theme-picker";
+import { useLivingBooks } from "./use-living-books";
 import { useOwner } from "./use-owner";
 import { YearDial } from "./year-dial";
 
@@ -50,25 +50,7 @@ export function Shelf({
   }, [written, year]);
   const total = counts.reduce((sum, n) => sum + n, 0);
 
-  useGSAP(
-    () => {
-      if (!year) return;
-      const mm = gsap.matchMedia();
-      mm.add(MOTION_OK, () => {
-        gsap
-          .timeline()
-          .set("[data-intro]", { visibility: "visible" })
-          .from("[data-intro]", {
-            y: 48,
-            opacity: 0,
-            duration: 0.55,
-            ease: "power3.out",
-            stagger: 0.03,
-          });
-      });
-    },
-    { scope: root, dependencies: [year], revertOnUpdate: true },
-  );
+  useLivingBooks(root, year);
 
   return (
     <div ref={root} className="flex min-h-svh flex-col px-[4vw] pt-[max(1.5rem,4vh)] pb-16 lg:py-6">

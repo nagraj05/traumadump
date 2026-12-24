@@ -6,23 +6,17 @@ export type Month = {
   thickness: number;
 };
 
-const RED = { cover: "#e5484d", text: "#fff6f0" };
-const WHITE = { cover: "#eef1fb", text: "#2135b8" };
-const NAVY = { cover: "#0f1a5c", text: "#e4e9ff" };
-const SKY = { cover: "#93a8ff", text: "#0f1a5c" };
-const YELLOW = { cover: "#ffd05c", text: "#0f1a5c" };
-
 export const MONTHS: Month[] = [
-  { name: "January", ...WHITE, thickness: 0.21 },
-  { name: "February", ...RED, thickness: 0.17 },
-  { name: "March", ...SKY, thickness: 0.22 },
-  { name: "April", ...NAVY, thickness: 0.19 },
-  { name: "May", ...YELLOW, thickness: 0.24 },
-  { name: "June", ...WHITE, thickness: 0.18 },
-  { name: "July", ...RED, thickness: 0.23 },
-  { name: "August", ...NAVY, thickness: 0.18 },
-  { name: "September", ...YELLOW, thickness: 0.21 },
-  { name: "October", ...SKY, thickness: 0.22 },
-  { name: "November", ...WHITE, thickness: 0.19 },
-  { name: "December", ...RED, thickness: 0.24 },
+  { name: "January", cover: "#eef1fb", text: "#2135b8", thickness: 0.21 },
+  { name: "February", cover: "#e5484d", text: "#fff6f0", thickness: 0.17 },
+  { name: "March", cover: "#45b27a", text: "#0b3d2b", thickness: 0.22 },
+  { name: "April", cover: "#0f1a5c", text: "#e4e9ff", thickness: 0.19 },
+  { name: "May", cover: "#ffd05c", text: "#0f1a5c", thickness: 0.24 },
+  { name: "June", cover: "#ff8a3d", text: "#0f1a5c", thickness: 0.18 },
+  { name: "July", cover: "#ffb3c7", text: "#0f1a5c", thickness: 0.23 },
+  { name: "August", cover: "#93a8ff", text: "#0f1a5c", thickness: 0.18 },
+  { name: "September", cover: "#6b1a35", text: "#ffd9c2", thickness: 0.21 },
+  { name: "October", cover: "#45309e", text: "#f0ebff", thickness: 0.22 },
+  { name: "November", cover: "#14595b", text: "#e6f6f4", thickness: 0.19 },
+  { name: "December", cover: "#d63a40", text: "#fff6f0", thickness: 0.24 },
 ];
