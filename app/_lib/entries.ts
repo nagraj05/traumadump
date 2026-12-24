@@ -1,6 +1,10 @@
 import "server-only";
-import { neon } from "@neondatabase/serverless";
+import { neon, neonConfig } from "@neondatabase/serverless";
 import type { JSONContent } from "@tiptap/react";
+import { neonFetch } from "./neon-fetch";
+
+// Gets past routers that won't look up Neon. A real host doesn't need it.
+if (process.env.NODE_ENV === "development") neonConfig.fetchFunction = neonFetch;
 
 // Every query takes the user id and filters on it. Callers must get that id from
 // Clerk's auth(), never from the browser.
