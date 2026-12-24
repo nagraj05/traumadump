@@ -7,6 +7,11 @@
   --paper: #f4f6f9;
   --rule-line: #c3cdea;
   --margin-red: #e5484d;
+  --red-text: #c9252b;
+  /* Behind the books, and behind the writing tools. */
+  --desk: #2135b8;
+  --desk-text: #e4e9ff;
+  --surface: #ffffff;
 
   /* One ruled line. Handwriting is set on this grid. */
   --rule: clamp(2.75rem, min(2rem + 3.6vw, 10svh), 5.25rem);
@@ -21,6 +26,10 @@
   --color-paper: var(--paper);
   --color-rule-line: var(--rule-line);
   --color-margin-red: var(--margin-red);
+  --color-red-text: var(--red-text);
+  --color-desk: var(--desk);
+  --color-desk-text: var(--desk-text);
+  --color-surface: var(--surface);
   --font-sans: var(--font-familjen);
   --font-hand: var(--font-reenie);
 }

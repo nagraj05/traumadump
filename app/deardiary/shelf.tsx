@@ -1,15 +1,18 @@
 "use client";
 
-import { useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import { gsap, MOTION_OK, useGSAP } from "../_lib/gsap";
 import { useToday } from "../_lib/use-today";
 import { Book } from "./book";
 import { MONTHS } from "./months";
 import { OpenBook } from "./open-book";
 import "./shelf.css";
+import { ThemePicker } from "./theme-picker";
+import { YearDial } from "./year-dial";
 
-// One long shelf on wide screens, two short ones on narrow screens.
-const ROWS = [0, 6];
+const FIRST_YEAR = 2025;
+
+const pages = (count: number) => `${count} ${count === 1 ? "page" : "pages"}`;
 
 export function Shelf({
   written,
@@ -21,124 +24,108 @@ export function Shelf({
 }) {
   const root = useRef<HTMLDivElement>(null);
   const today = useToday();
+  const [picked, setPicked] = useState<number | null>(null);
   const [opened, setOpened] = useState<{ index: number; from: DOMRect } | null>(null);
 
-  const { contextSafe } = useGSAP(
+  const thisYear = today?.getFullYear();
+  const year = picked ?? thisYear;
+  const years = useMemo(
+    () =>
+      thisYear ? Array.from({ length: thisYear - FIRST_YEAR + 1 }, (_, i) => FIRST_YEAR + i) : [],
+    [thisYear],
+  );
+  const counts = useMemo(() => {
+    const perMonth = Array<number>(12).fill(0);
+    for (const key of written) {
+      if (Number(key.slice(0, 4)) === year) perMonth[Number(key.slice(5, 7)) - 1] += 1;
+    }
+    return perMonth;
+  }, [written, year]);
+  const total = counts.reduce((sum, n) => sum + n, 0);
+
+  useGSAP(
     () => {
+      if (!year) return;
       const mm = gsap.matchMedia();
       mm.add(MOTION_OK, () => {
         gsap
           .timeline()
           .set("[data-intro]", { visibility: "visible" })
-          .from("[data-slot]", {
-            y: () => -window.innerHeight,
-            rotation: (i: number) => (i % 2 ? 14 : -11),
-            duration: 1.1,
-            ease: "bounce.out",
-            stagger: 0.07,
+          .from("[data-intro]", {
+            y: 48,
+            opacity: 0,
+            duration: 0.55,
+            ease: "power3.out",
+            stagger: 0.03,
           });
-
-        // The shelf turns a little to follow the pointer.
-        const turn = gsap.quickTo("[data-scene]", "rotationY", { duration: 0.9, ease: "power3" });
-        const tilt = gsap.quickTo("[data-scene]", "rotationX", { duration: 0.9, ease: "power3" });
-        const follow = (event: PointerEvent) => {
-          if (event.pointerType !== "mouse") return;
-          turn(-16 + (event.clientX / window.innerWidth - 0.5) * 14);
-          tilt(-14 - (event.clientY / window.innerHeight - 0.5) * 8);
-        };
-        window.addEventListener("pointermove", follow);
-        return () => window.removeEventListener("pointermove", follow);
       });
     },
-    { scope: root },
+    { scope: root, dependencies: [year], revertOnUpdate: true },
   );
 
-  const pull = contextSafe((slot: Element | null, out: boolean) => {
-    const book = slot?.querySelector<HTMLElement>("[data-book]");
-    if (!book) return;
-    gsap.to(book, {
-      z: book.offsetWidth * (out ? 0.25 : -0.5),
-      rotationY: out ? 58 : 90,
-      duration: window.matchMedia(MOTION_OK).matches ? 0.55 : 0,
-      ease: "power3.out",
-      overwrite: true,
-    });
-  });
-
   return (
-    <div
-      ref={root}
-      className="flex min-h-svh flex-col overflow-clip px-[4vw] pt-[max(2rem,5vh)] pb-[8vh] text-ink-pale"
-    >
-      <header className="flex items-start justify-between gap-6">
-        <h1 className="text-5xl leading-none font-bold tracking-[-0.04em] sm:text-7xl">
-          Dear diary,
-        </h1>
-        <div className="flex h-12 items-center gap-5 text-2xl font-medium tabular-nums sm:text-3xl">
-          {today?.getFullYear()}
+    <div ref={root} className="min-h-svh px-[4vw] pt-[max(1.5rem,4vh)] pb-16">
+      <header className="flex min-h-20 items-center justify-between gap-3">
+        <div>
+          <h1 className="text-[2rem] leading-none font-bold tracking-[-0.04em] sm:text-6xl">
+            Dear diary,
+          </h1>
+          <p aria-live="polite" className="mt-2 font-medium sm:text-lg">
+            {year && (total ? `${pages(total)} written in ${year}` : `Nothing written in ${year}`)}
+          </p>
+        </div>
+        <div className="flex shrink-0 items-center gap-3 sm:gap-6">
+          {year && <YearDial years={years} value={year} onChange={setPicked} />}
+          <ThemePicker />
           {children}
         </div>
       </header>
 
-      <div className="shelf flex flex-1 items-center justify-center pt-[8vh]">
-        <div data-scene className="shelf-scene flex flex-col gap-[7svh] lg:flex-row lg:gap-0">
-          {ROWS.map((start) => (
-            <ol
-              key={start}
-              start={start + 1}
-              className="relative flex items-end justify-center gap-[calc(var(--shelf-h)*0.022)] px-[calc(var(--shelf-h)*0.03)] lg:px-[calc(var(--shelf-h)*0.011)]"
-            >
-              {MONTHS.slice(start, start + 6).map((month, i) => {
-                const index = start + i;
-                return (
-                  <li
-                    key={month.name}
-                    data-intro
-                    data-slot
-                    className="shelf-slot"
-                    style={
-                      {
-                        "--h": `calc(var(--shelf-h) * ${month.height})`,
-                        width: `calc(var(--h) * ${month.thickness})`,
-                      } as CSSProperties
-                    }
+      <div className="mt-8 lg:mt-10">
+        <ol className="grid grid-cols-3 gap-x-5 gap-y-8 sm:grid-cols-4 sm:gap-x-10 sm:gap-y-10 xl:grid-cols-6 xl:gap-x-16">
+          {MONTHS.map((month, index) => {
+            const ahead = Boolean(today && year && new Date(year, index, 1) > today);
+            const current = year === thisYear && today?.getMonth() === index;
+            const status = ahead
+              ? "Not yet"
+              : counts[index]
+                ? pages(counts[index])
+                : current
+                  ? "This month"
+                  : "Empty";
+            return (
+              <li key={month.name} data-intro className="cover-slot">
+                <button
+                  type="button"
+                  disabled={!today || ahead}
+                  aria-label={`${month.name} ${year ?? ""}, ${status}`}
+                  className="cover-button block w-full cursor-pointer text-left outline-offset-8 disabled:cursor-default disabled:opacity-40"
+                  onClick={(e) =>
+                    setOpened({
+                      index,
+                      from: e.currentTarget.querySelector(".cover-book")!.getBoundingClientRect(),
+                    })
+                  }
+                >
+                  {/* Hidden here, not on the slot: GSAP owns the slot's visibility. */}
+                  <span
+                    aria-hidden
+                    className={`cover-book block ${opened?.index === index ? "invisible" : ""}`}
                   >
-                    {/* Hidden here, not on the slot: GSAP owns the slot's visibility. */}
-                    <div
-                      aria-hidden
-                      className={opened?.index === index ? "invisible contents" : "contents"}
-                    >
-                      <Book month={month} ribbon={today?.getMonth() === index} />
-                    </div>
-                    <button
-                      type="button"
-                      aria-label={`Open ${month.name}`}
-                      className="absolute inset-0 cursor-pointer"
-                      onPointerEnter={(e) => pull(e.currentTarget.parentElement, true)}
-                      onPointerLeave={(e) => pull(e.currentTarget.parentElement, false)}
-                      onFocus={(e) => {
-                        if (e.currentTarget.matches(":focus-visible")) {
-                          pull(e.currentTarget.parentElement, true);
-                        }
-                      }}
-                      onBlur={(e) => pull(e.currentTarget.parentElement, false)}
-                      onClick={(e) => {
-                        pull(e.currentTarget.parentElement, false);
-                        setOpened({ index, from: e.currentTarget.getBoundingClientRect() });
-                      }}
-                    />
-                  </li>
-                );
-              })}
-              <li aria-hidden role="presentation" className="shelf-board" />
-            </ol>
-          ))}
-        </div>
+                    <Book index={index} year={year} ribbon={current} />
+                  </span>
+                  <span className="mt-3 block font-medium sm:text-lg">{status}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
       </div>
 
-      {opened && today && (
+      {opened && today && year && (
         <OpenBook
           index={opened.index}
+          year={year}
           from={opened.from}
           today={today}
           written={written}

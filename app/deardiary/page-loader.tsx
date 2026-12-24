@@ -18,7 +18,7 @@ export function PageLoader({
     <div
       role="status"
       className={`page-loader flex flex-col items-center justify-center gap-4 ${
-        surface === "paper" ? "ruled text-ink" : "bg-ink text-ink-pale"
+        surface === "paper" ? "ruled text-ink" : "text-desk-text"
       } ${className}`}
     >
       <svg aria-hidden viewBox="0 0 214 44" className="w-[min(70vw,24rem)] overflow-visible">

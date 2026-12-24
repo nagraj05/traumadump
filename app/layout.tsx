@@ -25,6 +25,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      // The diary sets its theme here before React loads.
+      suppressHydrationWarning
       className={`${familjen.variable} ${reenie.variable} antialiased`}
     >
       <body className="font-sans">

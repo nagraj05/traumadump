@@ -1,0 +1,259 @@
+.backdrop [data-scene] {
+  display: none;
+}
+:root:not([data-diary-theme]) .backdrop [data-scene="ink"],
+:root[data-diary-theme="ink"] .backdrop [data-scene="ink"],
+:root[data-diary-theme="paper"] .backdrop [data-scene="paper"],
+:root[data-diary-theme="night"] .backdrop [data-scene="night"],
+:root[data-diary-theme="rain"] .backdrop [data-scene="rain"],
+:root[data-diary-theme="garden"] .backdrop [data-scene="garden"] {
+  display: block;
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: clip;
+  background-color: var(--desk);
+}
+.scene > * {
+  position: absolute;
+  display: block;
+}
+
+/* Ballpoint */
+.scene-doodle {
+  stroke: #4a60e2;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 2;
+}
+
+/* Paper planes */
+.scene-paper {
+  background-image:
+    linear-gradient(90deg, transparent 2%, #f0a9ad 2% calc(2% + 2px), transparent 0),
+    repeating-linear-gradient(transparent 0 2.4rem, #cfd8ee 2.4rem calc(2.4rem + 1.5px));
+}
+.scene-flight {
+  inset-inline: 0;
+  transform: translateX(var(--rest));
+}
+.scene-plane {
+  width: 15rem;
+}
+.scene-trail {
+  stroke: #93a5e6;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 2 9;
+}
+.scene-wing,
+.scene-fold {
+  fill: #ffffff;
+  stroke: #6d82dc;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+.scene-fold {
+  fill: #ccd6f7;
+}
+
+/* Night sky */
+.scene-star {
+  fill: #ffe9a3;
+  opacity: 0.6;
+}
+.scene-moon {
+  right: 5%;
+  bottom: 6%;
+  width: 11rem;
+  fill: #ffe9a3;
+  opacity: 0.2;
+}
+.scene-meteor {
+  width: 9rem;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #fff3c9);
+  border-radius: 2px;
+  opacity: 0;
+  rotate: 24deg;
+}
+
+/* Things that fall: the span is as tall as the scene, so 100% is all the way down. */
+.scene-fall {
+  inset-block: 0;
+  transform: translateY(var(--rest));
+}
+
+/* Rainy day */
+.scene-drop i {
+  display: block;
+  width: 2.5px;
+  border-radius: 2px;
+  background: #8fb0cc;
+  opacity: 0.65;
+  rotate: 8deg;
+}
+.scene-cloud {
+  width: 22rem;
+  fill: #4a6785;
+  stroke: #7291b0;
+  stroke-width: 2;
+}
+
+/* Garden */
+.scene-petal svg {
+  width: 1.1rem;
+}
+.scene-petal-0 {
+  fill: #ff9fb0;
+}
+.scene-petal-1 {
+  fill: #ffd05c;
+}
+.scene-petal-2 {
+  fill: #f4f6f9;
+}
+.scene-heart {
+  fill: #b5482a;
+}
+.scene-flower {
+  bottom: -0.5rem;
+  transform-origin: bottom;
+}
+.scene-stem {
+  stroke: #5fae7c;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scene-doodle {
+    animation: scene-draw 22s ease-in-out infinite;
+  }
+  .scene-flight {
+    animation: scene-cross linear infinite;
+  }
+  .scene-plane {
+    animation: scene-bob 5s ease-in-out infinite alternate;
+  }
+  .scene-star {
+    animation: scene-twinkle ease-in-out infinite alternate;
+  }
+  .scene-moon {
+    animation: scene-rock 9s ease-in-out infinite alternate;
+  }
+  .scene-meteor {
+    animation: scene-meteor 13s ease-in infinite;
+  }
+  .scene-fall {
+    animation: scene-fall linear infinite;
+  }
+  .scene-cloud {
+    animation: scene-drift 18s ease-in-out infinite alternate;
+  }
+  .scene-petal svg {
+    animation: scene-flutter 4s ease-in-out infinite alternate;
+  }
+  .scene-flower {
+    animation: scene-sway 4.5s ease-in-out infinite alternate;
+  }
+}
+@keyframes scene-draw {
+  0% {
+    stroke-dashoffset: 1.05;
+  }
+  35%,
+  70% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  82%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+@keyframes scene-cross {
+  from {
+    transform: translateX(-30%);
+  }
+  to {
+    transform: translateX(110%);
+  }
+}
+@keyframes scene-bob {
+  from {
+    transform: translateY(-1rem) rotate(-4deg);
+  }
+  to {
+    transform: translateY(1rem) rotate(5deg);
+  }
+}
+@keyframes scene-twinkle {
+  from {
+    opacity: 0.12;
+    scale: 0.7;
+  }
+  to {
+    opacity: 0.85;
+  }
+}
+@keyframes scene-rock {
+  from {
+    rotate: -6deg;
+  }
+  to {
+    rotate: 6deg;
+  }
+}
+@keyframes scene-meteor {
+  0%,
+  90% {
+    opacity: 0;
+    transform: translateX(-8rem);
+  }
+  93% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(26rem);
+  }
+}
+@keyframes scene-fall {
+  from {
+    transform: translateY(-12%);
+  }
+  to {
+    transform: translateY(106%);
+  }
+}
+@keyframes scene-drift {
+  from {
+    transform: translateX(-3rem);
+  }
+  to {
+    transform: translateX(4rem);
+  }
+}
+@keyframes scene-flutter {
+  from {
+    transform: translateX(-1.6rem) rotate(-70deg);
+  }
+  to {
+    transform: translateX(1.6rem) rotate(80deg);
+  }
+}
+@keyframes scene-sway {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(5deg);
+  }
+}

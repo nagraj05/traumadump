@@ -1,0 +1,61 @@
+/* The diary's themes. "ink" is the default set in globals.css. Each .scene-* carries
+   its own colours too, so the previews are right whatever theme is on. */
+.scene-ink {
+  --desk: #2135b8;
+}
+:root[data-diary-theme="paper"] .diary,
+.scene-paper {
+  --desk: #e9edf6;
+  --desk-text: #2135b8;
+}
+
+:root[data-diary-theme="rain"] .diary,
+.scene-rain {
+  --desk: #35506b;
+  --desk-text: #eaf2f9;
+}
+
+:root[data-diary-theme="garden"] .diary,
+.scene-garden {
+  --desk: #1d5a41;
+  --desk-text: #f0f8e4;
+}
+
+:root[data-diary-theme="night"] .diary,
+.scene-night {
+  color-scheme: dark;
+  --desk: #0d1230;
+  --desk-text: #d5dcff;
+  --surface: #1a2048;
+  --paper: #151a3a;
+  --ink: #cdd6ff;
+  --ink-pale: #2b3468;
+  --rule-line: #2f3769;
+  --red-text: #ff8d90;
+}
+
+/* Saved pages keep their daytime ink colours, so night shows a lighter version of
+   each. The rgb values are the INKS in [date]/palette.ts as browsers write them. */
+:root[data-diary-theme="night"] .entry-body span {
+  &[style*="rgb(27, 29, 42)"] { color: #ffffff !important; }
+  &[style*="rgb(201, 37, 43)"] { color: #ff8d90 !important; }
+  &[style*="rgb(28, 116, 67)"] { color: #74dd9c !important; }
+  &[style*="rgb(122, 47, 176)"] { color: #d3a4ff !important; }
+  &[style*="rgb(192, 31, 119)"] { color: #ff8fc8 !important; }
+  &[style*="rgb(138, 75, 20)"] { color: #e8ad77 !important; }
+}
+/* Highlighter stays bright, so the words on it stay dark. */
+:root[data-diary-theme="night"] .entry-body mark,
+:root[data-diary-theme="night"] .entry-body mark span {
+  color: #17237a !important;
+}
+
+.badge {
+  border-radius: 48% 52% 45% 55% / 55% 47% 53% 45%;
+  box-shadow:
+    0 0 0 3px #ffffff,
+    0 6px 14px rgb(6 10 40 / 0.35);
+}
+.badge svg {
+  width: 62%;
+}

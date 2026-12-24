@@ -2,7 +2,7 @@
 
 export default function DiaryError({ retry }: { error: unknown; retry: () => void }) {
   return (
-    <main className="flex min-h-svh flex-col items-start justify-center gap-6 bg-ink px-[8vw] text-ink-pale">
+    <main className="flex min-h-svh flex-col items-start justify-center gap-6 bg-desk px-[8vw] text-desk-text">
       <h1 className="text-5xl leading-none font-bold tracking-[-0.04em] sm:text-7xl">
         The diary won’t open.
       </h1>
@@ -13,7 +13,7 @@ export default function DiaryError({ retry }: { error: unknown; retry: () => voi
       <button
         type="button"
         onClick={() => retry()}
-        className="cursor-pointer bg-ink-pale px-6 py-3 text-lg font-bold text-ink transition-colors hover:bg-white"
+        className="cursor-pointer bg-desk-text px-6 py-3 text-lg font-bold text-desk transition-opacity hover:opacity-85"
       >
         Try again
       </button>

@@ -71,6 +71,8 @@
   background: rgb(15 26 92 / 0.55);
 }
 .leave-note {
+  /* Yellow in every theme, so its ink is fixed too. */
+  --ink: #2135b8;
   position: relative;
   rotate: -1.6deg;
   filter: drop-shadow(0 3px 3px rgb(15 26 92 / 0.25)) drop-shadow(0 26px 28px rgb(15 26 92 / 0.4));

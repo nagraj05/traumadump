@@ -5,19 +5,22 @@ import { useRouter } from "next/navigation";
 import { useLayoutEffect, useRef, useTransition } from "react";
 import { toDateKey } from "../_lib/dates";
 import { gsap, MOTION_OK, useGSAP } from "../_lib/gsap";
+import { slashPath } from "../_lib/tally";
 import { Book } from "./book";
 import { MONTHS } from "./months";
 import { PageLoader } from "./page-loader";
 
-/** A book taken off the shelf: it flies from its slot, turns, and opens. */
+/** A book picked from the library: it flies up from its place and opens. */
 export function OpenBook({
   index,
+  year,
   from,
   today,
   written,
   onClosed,
 }: {
   index: number;
+  year: number;
   from: DOMRect;
   today: Date;
   written: string[];
@@ -32,10 +35,9 @@ export function OpenBook({
   const router = useRouter();
   const [turning, startTurning] = useTransition();
 
-  // Opening and closing the dialog moves focus, which runs the shelf's own GSAP
-  // handlers. Inside this book's GSAP context (setup or callbacks) that would nest
-  // the shelf's context in ours, and closing the book would revert the whole shelf.
-  // So both happen outside it: here, and in a microtask on the way out.
+  // Opening and closing the dialog moves focus and so runs other components' handlers.
+  // If one of those used GSAP inside this book's context, closing the book would revert
+  // it too. So both happen outside it: here, and in a microtask on the way out.
   useLayoutEffect(() => {
     const element = dialog.current;
     if (!element) return;
@@ -68,21 +70,31 @@ export function OpenBook({
           {
             x: from.x + from.width / 2 - window.innerWidth / 2,
             y: from.y + from.height / 2 - window.innerHeight / 2,
-            z: -width / 2,
             scale: from.height / height,
           },
-          { x: 0, y: 0, z: 0, scale: 1, duration: 0.95, ease: "power3.inOut" },
+          { x: 0, y: 0, scale: 1, duration: 0.95, ease: "power3.inOut" },
           0,
         )
-        .fromTo(
-          book.current,
-          { rotationY: 90, rotationX: 0 },
-          { rotationY: 0, rotationX: 5, duration: 0.95, ease: "power2.inOut" },
-          0.1,
-        )
+        .to(book.current, { rotationY: -24, duration: 0.45, ease: "power1.out" }, 0)
+        .to(book.current, { rotationY: 0, rotationX: 5, duration: 0.55, ease: "power2.inOut" }, 0.45)
         .to(carrier.current, { x: spread, duration: 0.9, ease: "power2.inOut" }, 0.95)
         .to("[data-cover]", { rotationY: -176, duration: 1, ease: "power2.inOut" }, 0.95)
         .from("[data-close]", { autoAlpha: 0, duration: 0.3 }, 1.6);
+
+      // Cross off the written days one by one, as the cover clears the page.
+      const slashes = gsap.utils.toArray("[data-slash]", dialog.current);
+      if (slashes.length) {
+        tl.from(
+          slashes,
+          {
+            strokeDashoffset: 1.05,
+            duration: 0.22,
+            ease: "power1.in",
+            stagger: { amount: Math.min(0.8, slashes.length * 0.1) },
+          },
+          1.55,
+        );
+      }
 
       if (!window.matchMedia(MOTION_OK).matches) tl.progress(1);
       timeline.current = tl;
@@ -98,7 +110,7 @@ export function OpenBook({
   return (
     <dialog
       ref={dialog}
-      aria-label={`${month.name} ${today.getFullYear()}`}
+      aria-label={`${month.name} ${year}`}
       onCancel={(e) => {
         e.preventDefault();
         close();
@@ -112,9 +124,10 @@ export function OpenBook({
       <div data-dim onClick={close} className="absolute inset-0 bg-[#0f1a5c]/92" />
       <div className="pointer-events-none absolute inset-0 grid place-items-center [transform-style:preserve-3d]">
         <div ref={carrier} className="open-book pointer-events-auto">
-          <Book ref={book} month={month} page={
+          <Book ref={book} index={index} year={year} page={
               <MonthPage
                 index={index}
+                year={year}
                 today={today}
                 written={written}
                 onOpenDay={(href) => startTurning(() => router.push(href))}
@@ -126,7 +139,7 @@ export function OpenBook({
         type="button"
         data-close
         onClick={close}
-        className="absolute top-5 right-[4vw] cursor-pointer border-b-2 border-current py-1 text-lg font-medium text-ink-pale hover:text-white"
+        className="absolute top-5 right-[4vw] cursor-pointer border-b-2 border-current py-1 text-lg font-medium text-[#e4e9ff] hover:text-white"
       >
         Put it back
       </button>
@@ -139,16 +152,17 @@ export function OpenBook({
 
 function MonthPage({
   index,
+  year,
   today,
   written,
   onOpenDay,
 }: {
   index: number;
+  year: number;
   today: Date;
   written: string[];
   onOpenDay: (href: string) => void;
 }) {
-  const year = today.getFullYear();
   const days = new Date(year, index + 1, 0).getDate();
   // Weeks start on Monday.
   const offset = (new Date(year, index, 1).getDay() + 6) % 7;
@@ -180,11 +194,30 @@ function MonthPage({
                   }}
                   aria-label={pages.has(key) ? `${label}, written` : label}
                   aria-current={isToday ? "date" : undefined}
-                  className={`grid h-[calc(var(--h)*0.09)] place-items-center rounded-[45%_55%_50%_50%] outline-offset-0 transition-colors ${
-                    pages.has(key) ? "bg-[#ffe46b] hover:bg-[#ffd426]" : "hover:bg-ink-pale"
-                  } ${isToday ? "text-[#c9252b]" : ""}`}
+                  className={`relative grid h-[calc(var(--h)*0.09)] place-items-center rounded-[45%_55%_50%_50%] outline-offset-0 transition-colors hover:bg-ink-pale ${
+                    isToday ? "text-red-text" : ""
+                  }`}
                 >
                   {i + 1}
+                  {pages.has(key) && (
+                    <svg
+                      aria-hidden
+                      viewBox="0 0 48 40"
+                      fill="none"
+                      className="pointer-events-none absolute inset-0 m-auto h-[92%] overflow-visible"
+                    >
+                      <path
+                        data-slash
+                        d={slashPath(index * 31 + i)}
+                        pathLength={1}
+                        strokeDasharray="1 2"
+                        strokeWidth={3}
+                        strokeLinecap="round"
+                        // Today's number is already red.
+                        className={isToday ? "stroke-ink" : "stroke-margin-red"}
+                      />
+                    </svg>
+                  )}
                 </Link>
               )}
             </li>

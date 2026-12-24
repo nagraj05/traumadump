@@ -94,7 +94,7 @@ export function Toolbar({ editor }: { editor: Editor }) {
           "highlight",
           "Highlighter",
           <span
-            className="px-1 text-ink"
+            className="px-1 text-[#17237a]"
             style={{ background: state.highlight ?? HIGHLIGHTS[0].value }}
           >
             Highlight
@@ -124,7 +124,7 @@ export function Toolbar({ editor }: { editor: Editor }) {
       </div>
 
       {tray && (
-        <div className="absolute inset-x-0 top-full max-h-[55svh] overflow-y-auto border-y border-rule-line bg-white px-[3vw] py-3 shadow-[0_18px_30px_-18px_rgb(15_26_92/0.45)]">
+        <div className="absolute inset-x-0 top-full max-h-[55svh] overflow-y-auto border-y border-rule-line bg-surface px-[3vw] py-3 shadow-[0_18px_30px_-18px_rgb(15_26_92/0.45)]">
           {tray === "font" && (
             <div className="flex flex-wrap items-center gap-x-8 gap-y-2">
               <div className="flex flex-wrap gap-1">
@@ -184,7 +184,7 @@ export function Toolbar({ editor }: { editor: Editor }) {
                   active={state.highlight === h.value}
                   onClick={() => run().setHighlight({ color: h.value }).run()}
                 >
-                  <span className="px-2 text-ink" style={{ background: h.value }}>
+                  <span className="px-2 text-[#17237a]" style={{ background: h.value }}>
                     {h.label}
                   </span>
                 </Tool>

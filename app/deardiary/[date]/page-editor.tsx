@@ -182,7 +182,7 @@ export function PageEditor({
             </button>
           </div>
         </div>
-        <div className="min-h-14 border-b border-rule-line bg-white">
+        <div className="min-h-14 border-b border-rule-line bg-surface">
           {editor && <Toolbar editor={editor} />}
         </div>
         {error && (
@@ -200,7 +200,7 @@ export function PageEditor({
       >
         <h1
           data-intro
-          className="mb-(--rule) w-fit font-hand text-5xl leading-(--rule) text-[#c9252b]"
+          className="mb-(--rule) w-fit font-hand text-5xl leading-(--rule) text-red-text"
         >
           {date.toLocaleDateString("en", {
             weekday: "long",

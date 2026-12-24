@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef } from "react";
-import { gsap, MOTION_OK, noise, useGSAP } from "../_lib/gsap";
+import { gsap, MOTION_OK, useGSAP } from "../_lib/gsap";
+import { strokePath } from "../_lib/tally";
 import { useToday } from "../_lib/use-today";
 import { SignIn } from "./sign-in";
 
@@ -19,17 +20,6 @@ function progress(date: Date) {
     day: dayOf(date),
     total: dayOf(new Date(year, 11, 31)),
   };
-}
-
-/** One hand-drawn tally stroke; every fifth crosses the four before it. */
-function strokePath(index: number) {
-  const n = index % 5;
-  const wobble = (k: number) => (noise(index * 4 + k) - 0.5) * 3;
-  if (n === 4) {
-    return `M${1 + wobble(0)} ${29 + wobble(1)} L${43 + wobble(2)} ${9 + wobble(3)}`;
-  }
-  const x = 8 + n * 9;
-  return `M${x + wobble(0)} ${4 + wobble(1)} Q${x + wobble(2)} 20 ${x + wobble(3)} ${36 + wobble(1)}`;
 }
 
 export function Today() {
