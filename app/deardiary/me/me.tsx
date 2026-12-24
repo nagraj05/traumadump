@@ -8,7 +8,7 @@ import { OwnerPage } from "./owner-page";
 /** Connects the page to the signed-in Clerk account. */
 export function Me({ written }: { written: string[] }) {
   const signedIn = useOwner();
-  const { signOut, openUserProfile } = useClerk();
+  const { openUserProfile } = useClerk();
 
   if (!signedIn) return <PageLoader surface="ink" label="Finding your name…" />;
   return (
@@ -17,7 +17,6 @@ export function Me({ written }: { written: string[] }) {
       written={written}
       onChange={signedIn.change}
       onSecurity={() => openUserProfile()}
-      onSignOut={() => signOut({ redirectUrl: "/" })}
     />
   );
 }

@@ -33,36 +33,3 @@ export const HIGHLIGHTS = [
   { label: "Sky", value: "#b5dcff" },
   { label: "Orange", value: "#ffcf9e" },
 ];
-
-export const EMOJIS: { group: string; items: [emoji: string, name: string][] }[] = [
-  {
-    group: "Moods",
-    items: [
-      ["😊", "happy"], ["😂", "laughing"], ["🥰", "loved"], ["😌", "calm"], ["🤩", "excited"],
-      ["🥳", "celebrating"], ["😎", "cool"], ["🤔", "thinking"], ["🙃", "upside down"],
-      ["😐", "neutral"], ["😴", "sleepy"], ["🥱", "bored"], ["😔", "sad"], ["😢", "crying"],
-      ["😭", "sobbing"], ["😤", "frustrated"], ["😡", "angry"], ["😰", "anxious"],
-      ["😳", "embarrassed"], ["🤯", "mind blown"], ["🫠", "melting"], ["🤒", "sick"],
-      ["🥺", "pleading"], ["🫶", "heart hands"],
-    ],
-  },
-  {
-    group: "Hearts and signs",
-    items: [
-      ["❤️", "red heart"], ["💛", "yellow heart"], ["💙", "blue heart"], ["💔", "broken heart"],
-      ["❤️‍🩹", "mending heart"], ["✨", "sparkles"], ["🔥", "fire"], ["⭐", "star"],
-      ["💯", "hundred"], ["👍", "thumbs up"], ["👎", "thumbs down"], ["🙏", "folded hands"],
-      ["💪", "strong"], ["✅", "done"], ["❌", "cross"], ["❓", "question"],
-    ],
-  },
-  {
-    group: "Days",
-    items: [
-      ["☀️", "sunny"], ["🌧️", "rainy"], ["⛈️", "stormy"], ["❄️", "snow"], ["🌙", "night"],
-      ["🌈", "rainbow"], ["☕", "coffee"], ["🍕", "pizza"], ["🍊", "orange"], ["🎂", "cake"],
-      ["🍻", "drinks"], ["🏠", "home"], ["💼", "work"], ["📚", "books"], ["🎧", "music"],
-      ["🎬", "film"], ["🎮", "games"], ["🏃", "running"], ["✈️", "travel"], ["🚗", "driving"],
-      ["🐶", "dog"], ["🐱", "cat"], ["🌱", "plant"], ["🎄", "Christmas tree"],
-    ],
-  },
-];

@@ -7,6 +7,7 @@ import { Book } from "./book";
 import { MONTHS } from "./months";
 import { OpenBook } from "./open-book";
 import "./shelf.css";
+import { SignOutButton } from "./sign-out";
 import { ThemePicker } from "./theme-picker";
 import { YearDial } from "./year-dial";
 
@@ -65,7 +66,7 @@ export function Shelf({
 
   return (
     <div ref={root} className="min-h-svh px-[4vw] pt-[max(1.5rem,4vh)] pb-16">
-      <header className="flex min-h-20 items-center justify-between gap-3">
+      <header className="on-scene flex min-h-20 items-center justify-between gap-3">
         <div>
           <h1 className="text-[2rem] leading-none font-bold tracking-[-0.04em] sm:text-6xl">
             Dear diary,
@@ -74,9 +75,10 @@ export function Shelf({
             {year && (total ? `${pages(total)} written in ${year}` : `Nothing written in ${year}`)}
           </p>
         </div>
-        <div className="flex shrink-0 items-center gap-3 sm:gap-6">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-6">
           {year && <YearDial years={years} value={year} onChange={setPicked} />}
           <ThemePicker />
+          <SignOutButton />
           {children}
         </div>
       </header>
@@ -114,7 +116,7 @@ export function Shelf({
                   >
                     <Book index={index} year={year} ribbon={current} />
                   </span>
-                  <span className="mt-3 block font-medium sm:text-lg">{status}</span>
+                  <span className="on-scene mt-3 block font-medium sm:text-lg">{status}</span>
                 </button>
               </li>
             );

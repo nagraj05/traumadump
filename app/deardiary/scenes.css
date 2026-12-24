@@ -22,6 +22,14 @@
   display: block;
 }
 
+/* Words that sit straight on a scene: a halo of the desk colour keeps them clear. */
+.on-scene {
+  text-shadow:
+    0 0 3px var(--desk),
+    0 0 6px var(--desk),
+    0 0 10px var(--desk);
+}
+
 /* Ballpoint */
 .scene-doodle {
   stroke: #4a60e2;
@@ -129,6 +137,15 @@
   stroke-width: 3.5;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+@media (max-width: 640px) {
+  .backdrop .scene-flower {
+    scale: 0.55;
+  }
+  .backdrop .scene-flower:nth-of-type(even) {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {

@@ -13,6 +13,7 @@ import { gsap, MOTION_OK, useGSAP } from "../../_lib/gsap";
 import type { SaveResult } from "../actions";
 import { MONTHS } from "../months";
 import { pageFonts } from "./fonts";
+import { Icon } from "./icons";
 import { LeaveDialog } from "./leave-dialog";
 import "./page-editor.css";
 import { Toolbar } from "./toolbar";
@@ -149,11 +150,8 @@ export function PageEditor({
       ref={root}
       className={`entry ${pageFonts} flex min-h-svh flex-col bg-paper`}
     >
-      <header className="sticky top-0 z-10">
-        <div
-          className="flex items-center justify-between gap-4 px-[4vw] py-3"
-          style={{ background: month.cover, color: month.text }}
-        >
+      <header className="sticky top-0 z-10 bg-paper text-ink" style={{ borderTop: `5px solid ${month.cover}` }}>
+        <div className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 px-[4vw] py-2.5 lg:grid-cols-[1fr_auto_1fr]">
           <Link
             href="/deardiary"
             onNavigate={(e) => {
@@ -161,29 +159,39 @@ export function PageEditor({
               e.preventDefault();
               leaveDialog.current?.showModal();
             }}
-            className="py-2 text-lg font-bold underline-offset-4 hover:underline"
+            className="group flex w-fit items-center gap-2.5 font-bold"
           >
-            <span aria-hidden>← </span>Back to the shelf
-          </Link>
-          <div className="flex items-center gap-4">
-            <span role="status" className="hidden font-medium sm:inline">
-              {status === "saving" && "Saving…"}
-              {status === "unsaved" && "Not saved yet"}
-              {status === "saved" && everSaved && "Saved"}
+            <span className="grid size-9 place-items-center rounded-[48%_52%_45%_55%/55%_47%_53%_45%] bg-ink-pale transition-transform group-hover:-translate-x-1">
+              <Icon name="back" />
             </span>
-            <button
-              type="button"
-              onClick={() => void saveNow()}
-              disabled={!editor || status !== "unsaved"}
-              className="h-11 cursor-pointer px-5 text-lg font-bold transition-opacity disabled:cursor-default disabled:opacity-60"
-              style={{ background: month.text, color: month.cover }}
-            >
-              {status === "saving" ? "Saving…" : status === "saved" && everSaved ? "Saved" : "Save page"}
-            </button>
+            Shelf
+          </Link>
+
+          <div className="order-last col-span-2 min-h-12 justify-self-center lg:order-none lg:col-span-1">
+            {editor && <Toolbar editor={editor} />}
           </div>
-        </div>
-        <div className="min-h-14 border-b border-rule-line bg-surface">
-          {editor && <Toolbar editor={editor} />}
+
+          <button
+            type="button"
+            onClick={() => void saveNow()}
+            disabled={!editor || status !== "unsaved"}
+            className={`flex h-9 items-center gap-1.5 justify-self-end font-bold transition-colors ${
+              status === "saved"
+                ? "px-1"
+                : "cursor-pointer rounded-[1.1rem_0.85rem_1rem_0.9rem] bg-ink px-5 text-paper enabled:hover:opacity-85 disabled:cursor-default disabled:opacity-70"
+            }`}
+          >
+            {status === "saving" && "Saving…"}
+            {status === "unsaved" && "Save"}
+            {status === "saved" && everSaved && (
+              <>
+                <Icon name="check" /> Saved
+              </>
+            )}
+          </button>
+          <span role="status" className="sr-only">
+            {status === "unsaved" ? "Not saved yet" : status === "saved" && everSaved ? "Saved" : ""}
+          </span>
         </div>
         {error && (
           <p role="alert" className="bg-[#c9252b] px-[4vw] py-2 font-medium text-white">

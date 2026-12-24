@@ -17,7 +17,7 @@ export function ThemePicker() {
         popoverTarget={id}
         aria-label={`Theme: ${THEMES.find((t) => t.id === theme)?.label}`}
         title="Theme"
-        className="grid size-11 cursor-pointer place-items-center rounded-full transition-[rotate] duration-300 outline-offset-0 hover:-rotate-12"
+        className="grid h-11 w-9 cursor-pointer sm:w-11 place-items-center rounded-full transition-[rotate] duration-300 outline-offset-0 hover:-rotate-12"
       >
         <svg aria-hidden viewBox="0 0 48 48" fill="none" className="size-8">
           <path
@@ -40,7 +40,7 @@ export function ThemePicker() {
           e.currentTarget.style.top = `${button.bottom + window.scrollY + 10}px`;
           e.currentTarget.style.right = `${Math.max(12, right - 60)}px`;
         }}
-        className="absolute inset-auto m-0 rounded-[1.1rem_0.8rem_1.2rem_0.9rem] bg-surface p-4 text-ink shadow-[0_24px_50px_-12px_rgb(6_10_40/0.55)]"
+        className="absolute inset-auto m-0 rounded-[1.1rem_0.8rem_1.2rem_0.9rem] bg-surface p-4 text-ink text-shadow-none shadow-[0_24px_50px_-12px_rgb(6_10_40/0.55)]"
       >
         <fieldset className="grid grid-cols-2 gap-x-4 gap-y-3">
           <legend className="sr-only">Theme</legend>

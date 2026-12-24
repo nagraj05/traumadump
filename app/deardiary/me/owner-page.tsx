@@ -8,6 +8,7 @@ import { useToday } from "../../_lib/use-today";
 import { Badge } from "../badge";
 import { Doodle } from "../doodles";
 import { MONTHS } from "../months";
+import { SignOutButton } from "../sign-out";
 import { ThemePicker } from "../theme-picker";
 import type { Owner, OwnerChange } from "../use-owner";
 
@@ -36,13 +37,11 @@ export function OwnerPage({
   written,
   onChange,
   onSecurity,
-  onSignOut,
 }: {
   owner: Owner;
   written: string[];
   onChange: (change: OwnerChange) => Promise<void>;
   onSecurity: () => void;
-  onSignOut: () => void;
 }) {
   const today = useToday();
   const [name, setName] = useState(owner.name);
@@ -69,27 +68,30 @@ export function OwnerPage({
   const trimmed = name.trim();
 
   return (
-    <div className="mx-auto max-w-6xl px-[4vw] pt-[max(1.5rem,4vh)] pb-16">
-      <header className="flex items-center justify-between gap-4">
-        <Link href="/deardiary" className="py-2 text-lg font-bold hover:underline">
+    <div className="mx-auto max-w-[52rem] px-[4vw] pt-[max(1rem,2.5vh)] pb-10">
+      <header className="on-scene flex items-center justify-between gap-4">
+        <Link href="/deardiary" className="py-2 font-bold underline-offset-4 hover:underline">
           <span aria-hidden>← </span>Back to the shelf
         </Link>
-        <ThemePicker />
+        <div className="flex items-center gap-2 sm:gap-4">
+          <ThemePicker />
+          <SignOutButton />
+        </div>
       </header>
 
-      <div className="mt-6 grid items-start gap-8 lg:grid-cols-[1.15fr_1fr]">
+      <div className="mt-[max(1rem,6vh)] grid items-start gap-8 md:grid-cols-[1.25fr_1fr] md:gap-10">
         {/* The sticker on the front of an exercise book. */}
-        <section className="rounded-[1.6rem_1.2rem_1.7rem_1.3rem] bg-paper p-3 text-ink shadow-[0_24px_50px_-18px_rgb(6_10_40/0.6)]">
-          <div className="rounded-[1.1rem_0.9rem_1.2rem_0.8rem] border-3 border-ink p-6 sm:p-9">
-            <div className="flex items-center gap-5">
-              <Badge doodle={doodle} className="size-20 sm:size-24" />
-              <h1 className="text-3xl leading-none font-bold tracking-[-0.035em] text-balance sm:text-5xl">
+        <section className="rounded-[1.1rem_0.8rem_1.2rem_0.9rem] bg-paper p-2 text-ink shadow-[0_24px_50px_-18px_rgb(6_10_40/0.6)]">
+          <div className="rounded-[0.8rem_0.55rem_0.85rem_0.6rem] border-2 border-ink p-5 sm:p-6">
+            <div className="flex items-center gap-4">
+              <Badge doodle={doodle} className="size-14" />
+              <h1 className="text-2xl leading-none font-bold tracking-[-0.03em]">
                 This diary belongs to
               </h1>
             </div>
 
             <form
-              className="mt-6"
+              className="mt-3"
               onSubmit={async (e) => {
                 e.preventDefault();
                 setName(trimmed);
@@ -103,14 +105,14 @@ export function OwnerPage({
                 autoComplete="off"
                 placeholder="Write your name"
                 onChange={(e) => setName(e.target.value)}
-                className="w-full border-b-2 border-rule-line bg-transparent pt-2 font-hand text-6xl leading-none outline-none placeholder:text-ink/60 focus:border-margin-red sm:text-7xl"
+                className="w-full border-b-[1.5px] border-rule-line bg-transparent pt-1 font-hand text-[2.6rem] leading-none outline-none! placeholder:text-ink/60 focus:border-margin-red"
               />
-              <div className="mt-3 flex min-h-11 items-center gap-4">
+              <div className="mt-1.5 flex min-h-8 items-center text-sm">
                 {trimmed !== owner.name ? (
                   <button
                     type="submit"
                     disabled={saving}
-                    className="cursor-pointer rounded-[1.3rem_1rem_1.2rem_1.1rem] bg-[#2135b8] px-5 py-2.5 font-bold text-white hover:bg-[#17237a] disabled:opacity-70"
+                    className="cursor-pointer rounded-[0.9rem_0.7rem_0.85rem_0.75rem] bg-[#2135b8] px-3.5 py-1.5 font-bold text-white hover:bg-[#17237a] disabled:opacity-70"
                   >
                     {saving ? "Saving…" : "Save name"}
                   </button>
@@ -120,9 +122,9 @@ export function OwnerPage({
               </div>
             </form>
 
-            <fieldset className="mt-5">
-              <legend className="text-lg font-bold">Your badge</legend>
-              <div className="mt-3 grid grid-cols-6 gap-2 sm:gap-3">
+            <fieldset className="mt-3">
+              <legend className="text-sm font-bold">Your badge</legend>
+              <div className="mt-1.5 grid grid-cols-6 justify-items-center gap-y-1">
                 {MONTHS.map((month, i) => (
                   <label key={month.name} title={month.name} className="cursor-pointer">
                     <input
@@ -137,7 +139,7 @@ export function OwnerPage({
                         if (!(await change({ doodle: i }))) setDoodle(before);
                       }}
                     />
-                    <span className="grid aspect-square place-items-center rounded-[48%_52%_45%_55%/55%_47%_53%_45%] transition-colors peer-checked:bg-[#ffd05c] peer-checked:text-[#17237a] peer-focus-visible:outline-3 hover:bg-ink-pale [&>svg]:w-3/5">
+                    <span className="grid size-10 place-items-center rounded-[48%_52%_45%_55%/55%_47%_53%_45%] transition-colors peer-checked:bg-[#ffd05c] peer-checked:text-[#17237a] peer-focus-visible:outline-3 hover:bg-ink-pale [&>svg]:w-6">
                       <Doodle month={i} />
                     </span>
                   </label>
@@ -146,42 +148,33 @@ export function OwnerPage({
             </fieldset>
 
             {failed && (
-              <p role="alert" className="mt-4 font-bold text-red-text">
+              <p role="alert" className="mt-3 text-sm font-bold text-red-text">
                 That didn’t save. Check your connection and try again.
               </p>
             )}
           </div>
         </section>
 
-        <section className="lg:pt-6">
-          <h2 className="text-4xl leading-none font-bold tracking-[-0.035em] sm:text-6xl">
+        <section className="on-scene md:pt-4">
+          <h2 className="text-3xl leading-none font-bold tracking-[-0.03em]">
             {written.length === 0
               ? "No pages yet."
               : `${written.length} ${written.length === 1 ? "page" : "pages"} so far.`}
           </h2>
           <Tally count={written.length} />
-          <div className="mt-6 space-y-1 text-lg">
+          <div className="mt-4 space-y-0.5">
             {run && run.current > 0 && <p>You’re on a run of {days(run.current)}.</p>}
             {run && run.longest > 1 && <p>Your longest run is {days(run.longest)}.</p>}
             {today && first && <p>The first page is from {longDate(first)}.</p>}
             {today && owner.joined && <p>You got this diary on {longDate(owner.joined)}.</p>}
           </div>
-          <div className="mt-9 flex flex-wrap items-center gap-x-7 gap-y-3">
-            <button
-              type="button"
-              onClick={onSignOut}
-              className="cursor-pointer rounded-[1.6rem_1.1rem_1.5rem_1.2rem] bg-desk-text px-7 py-3.5 text-lg font-bold text-desk transition-[rotate] hover:-rotate-1"
-            >
-              Sign out
-            </button>
-            <button
-              type="button"
-              onClick={onSecurity}
-              className="cursor-pointer py-2 text-lg font-bold decoration-2 underline-offset-[6px] hover:underline"
-            >
-              Password and security
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={onSecurity}
+            className="mt-5 cursor-pointer rounded-[1.1rem_0.8rem_1rem_0.85rem] bg-desk-text px-4 py-2 text-sm font-bold text-desk text-shadow-none transition-[rotate] hover:-rotate-1"
+          >
+            Password and security
+          </button>
         </section>
       </div>
     </div>
@@ -193,7 +186,7 @@ function Tally({ count }: { count: number }) {
   return (
     <div
       aria-hidden
-      className="mt-6 grid max-h-72 grid-cols-[repeat(auto-fill,2.6rem)] gap-x-4 gap-y-4 overflow-y-auto"
+      className="mt-3.5 grid max-h-44 grid-cols-[repeat(auto-fill,1.9rem)] gap-x-3 gap-y-2.5 overflow-y-auto"
     >
       {Array.from({ length: Math.ceil(count / 5) }, (_, group) => (
         <svg

@@ -2,9 +2,10 @@
 
 import { useEditorState, type Editor } from "@tiptap/react";
 import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
-import { EMOJIS, FONTS, HIGHLIGHTS, INKS, SIZES } from "./palette";
+import { Icon } from "./icons";
+import { FONTS, HIGHLIGHTS, INKS, SIZES } from "./palette";
 
-type Tray = "font" | "ink" | "highlight" | "emoji";
+type Tray = "font" | "ink" | "highlight";
 
 /** A button that leaves the text selection alone when pressed. */
 function Tool({
@@ -16,8 +17,8 @@ function Tool({
     <button
       type="button"
       onMouseDown={(e) => e.preventDefault()}
-      className={`grid h-11 min-w-11 cursor-pointer place-items-center px-3 text-lg font-medium transition-colors disabled:cursor-default disabled:opacity-40 ${
-        active ? "bg-ink text-ink-pale" : "text-ink enabled:hover:bg-ink-pale"
+      className={`grid h-9 min-w-8 cursor-pointer place-items-center rounded-[0.8rem_0.65rem_0.75rem_0.7rem] px-1.5 font-medium outline-offset-0 transition-colors disabled:cursor-default disabled:opacity-35 sm:min-w-9 sm:px-2 ${
+        active ? "bg-ink text-paper" : "text-ink enabled:hover:bg-ink-pale"
       } ${className}`}
       {...props}
     />
@@ -79,29 +80,47 @@ export function Toolbar({ editor }: { editor: Editor }) {
   const font = FONTS.find((f) => f.value === state.font) ?? FONTS[0];
   const ink = INKS.find((i) => i.value === state.ink)?.swatch ?? state.ink ?? INKS[0].swatch;
 
+  const divider = <span aria-hidden className="mx-0.5 h-5 w-px shrink-0 bg-rule-line sm:mx-1.5" />;
+
   return (
     <div ref={root} role="group" aria-label="Writing tools" className="relative">
-      <div className="flex flex-wrap items-center gap-1 px-[3vw] py-1.5">
-        {trayButton("font", "Font and size", <span className="leading-none" style={{ fontFamily: font.value, fontSize: font.sample }}>{font.label}</span>)}
+      <div className="flex items-center gap-0.5 rounded-[1.3rem_1.05rem_1.25rem_1.1rem] bg-surface p-1.5 shadow-[0_0_0_1.5px_var(--rule-line),0_8px_18px_-10px_rgb(15_26_92/0.45)]">
+        {trayButton(
+          "font",
+          "Font and size",
+          <span className="flex items-center gap-1.5">
+            <span
+              className="leading-none whitespace-nowrap"
+              style={{ fontFamily: font.value, fontSize: `calc(${font.sample} * 0.82)` }}
+            >
+              <span className="sm:hidden">Aa</span>
+              <span className="hidden sm:inline">{font.label}</span>
+            </span>
+            <span className="hidden sm:inline">
+              <Icon name="down" />
+            </span>
+          </span>,
+        )}
         {trayButton(
           "ink",
           "Ink colour",
-          <span className="flex items-center gap-2">
-            Ink <i className="size-4 rounded-full ring-2 ring-white" style={{ background: ink }} />
-          </span>,
+          <i
+            className="size-5 rounded-[48%_52%_45%_55%/55%_47%_53%_45%] ring-2 ring-white"
+            style={{ background: ink }}
+          />,
         )}
         {trayButton(
           "highlight",
           "Highlighter",
-          <span
-            className="px-1 text-[#17237a]"
-            style={{ background: state.highlight ?? HIGHLIGHTS[0].value }}
-          >
-            Highlight
+          <span className="relative grid place-items-center pb-1">
+            <Icon name="marker" />
+            <i
+              className="absolute -bottom-0.5 h-1.5 w-5 rounded-full"
+              style={{ background: state.highlight ?? HIGHLIGHTS[0].value }}
+            />
           </span>,
         )}
-        {trayButton("emoji", "Emoji", <span className="text-xl">😊</span>)}
-        <span aria-hidden className="mx-1 hidden h-6 w-px bg-rule-line sm:block" />
+        {divider}
         <Tool aria-label="Bold" title="Bold" aria-pressed={state.bold} active={state.bold} onClick={() => run().toggleBold().run()}>
           <b>B</b>
         </Tool>
@@ -109,43 +128,45 @@ export function Toolbar({ editor }: { editor: Editor }) {
           <i className="font-serif">I</i>
         </Tool>
         <Tool aria-label="Underline" title="Underline" aria-pressed={state.underline} active={state.underline} onClick={() => run().toggleUnderline().run()}>
-          <u>U</u>
+          <u className="underline-offset-2">U</u>
         </Tool>
-        <Tool aria-pressed={state.bullets} active={state.bullets} onClick={() => run().toggleBulletList().run()}>
-          List
+        <Tool aria-label="List" title="List" aria-pressed={state.bullets} active={state.bullets} onClick={() => run().toggleBulletList().run()}>
+          <Icon name="list" />
         </Tool>
-        <span aria-hidden className="mx-1 hidden h-6 w-px bg-rule-line sm:block" />
-        <Tool disabled={!state.canUndo} onClick={() => run().undo().run()}>
-          Undo
+        {divider}
+        <Tool aria-label="Undo" title="Undo" disabled={!state.canUndo} onClick={() => run().undo().run()}>
+          <Icon name="undo" />
         </Tool>
-        <Tool disabled={!state.canRedo} onClick={() => run().redo().run()}>
-          Redo
+        <Tool aria-label="Redo" title="Redo" disabled={!state.canRedo} onClick={() => run().redo().run()}>
+          <Icon name="redo" />
         </Tool>
       </div>
 
       {tray && (
-        <div className="absolute inset-x-0 top-full max-h-[55svh] overflow-y-auto border-y border-rule-line bg-surface px-[3vw] py-3 shadow-[0_18px_30px_-18px_rgb(15_26_92/0.45)]">
+        <div className="absolute top-full left-0 mt-2 w-max max-w-full rounded-[1.1rem_0.85rem_1.15rem_0.9rem] bg-surface p-2.5 shadow-[0_0_0_1.5px_var(--rule-line),0_22px_40px_-16px_rgb(15_26_92/0.55)]">
           {tray === "font" && (
-            <div className="flex flex-wrap items-center gap-x-8 gap-y-2">
-              <div className="flex flex-wrap gap-1">
+            <>
+              <div className="flex flex-col">
                 {FONTS.map((f) => (
                   <Tool
                     key={f.label}
                     aria-pressed={state.font === f.value}
                     active={state.font === f.value}
-                    style={{ fontFamily: f.value, fontSize: f.sample }}
+                    className="w-full justify-items-start px-3!"
+                    style={{ fontFamily: f.value, fontSize: `calc(${f.sample} * 0.88)` }}
                     onClick={() => run().setFontFamily(f.value).run()}
                   >
                     {f.label}
                   </Tool>
                 ))}
               </div>
-              <div className="flex gap-1">
+              <div className="mt-2 flex gap-0.5 border-t border-rule-line pt-2 text-sm">
                 {SIZES.map((s) => (
                   <Tool
                     key={s.label}
                     aria-pressed={state.size === s.value}
                     active={state.size === s.value}
+                    className="px-3!"
                     onClick={() =>
                       s.value ? run().setFontSize(s.value).run() : run().unsetFontSize().run()
                     }
@@ -154,70 +175,74 @@ export function Toolbar({ editor }: { editor: Editor }) {
                   </Tool>
                 ))}
               </div>
-            </div>
+            </>
           )}
 
           {tray === "ink" && (
-            <div className="flex flex-wrap gap-1">
+            <div className="flex">
               {INKS.map((i) => (
-                <Tool
+                <Swatch
                   key={i.label}
-                  aria-pressed={state.ink === i.value}
-                  active={state.ink === i.value}
+                  label={i.label}
+                  color={i.swatch}
+                  picked={state.ink === i.value}
                   onClick={() => (i.value ? run().setColor(i.value).run() : run().unsetColor().run())}
-                >
-                  <span className="flex items-center gap-2">
-                    <i className="size-5 rounded-full ring-2 ring-white" style={{ background: i.swatch }} />
-                    {i.label}
-                  </span>
-                </Tool>
+                />
               ))}
             </div>
           )}
 
           {tray === "highlight" && (
-            <div className="flex flex-wrap gap-1">
+            <div className="flex items-center">
               {HIGHLIGHTS.map((h) => (
-                <Tool
+                <Swatch
                   key={h.label}
-                  aria-pressed={state.highlight === h.value}
-                  active={state.highlight === h.value}
+                  label={h.label}
+                  color={h.value}
+                  picked={state.highlight === h.value}
                   onClick={() => run().setHighlight({ color: h.value }).run()}
-                >
-                  <span className="px-2 text-[#17237a]" style={{ background: h.value }}>
-                    {h.label}
-                  </span>
-                </Tool>
+                />
               ))}
-              <Tool disabled={!state.highlight} onClick={() => run().unsetHighlight().run()}>
+              <Tool
+                disabled={!state.highlight}
+                className="ml-1 px-3! text-sm"
+                onClick={() => run().unsetHighlight().run()}
+              >
                 Remove
               </Tool>
             </div>
           )}
-
-          {tray === "emoji" &&
-            EMOJIS.map(({ group, items }) => (
-              <div key={group} role="group" aria-label={group} className="mb-3 last:mb-0">
-                <p className="mb-1 font-medium text-ink/75">{group}</p>
-                <div className="flex flex-wrap">
-                  {items.map(([emoji, name]) => (
-                    <button
-                      key={name}
-                      type="button"
-                      aria-label={name}
-                      title={name}
-                      onMouseDown={(e) => e.preventDefault()}
-                      onClick={() => run().insertContent(emoji).run()}
-                      className="grid size-11 cursor-pointer place-items-center text-2xl hover:bg-ink-pale"
-                    >
-                      {emoji}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ))}
         </div>
       )}
     </div>
+  );
+}
+
+function Swatch({
+  label,
+  color,
+  picked,
+  onClick,
+}: {
+  label: string;
+  color: string;
+  picked: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      aria-pressed={picked}
+      onMouseDown={(e) => e.preventDefault()}
+      onClick={onClick}
+      className="group grid size-10 cursor-pointer place-items-center rounded-full outline-offset-0"
+    >
+      <span
+        className="size-6 rounded-[48%_52%_45%_55%/55%_47%_53%_45%] ring-ink ring-offset-2 ring-offset-surface transition-[scale] group-hover:scale-115 group-aria-pressed:ring-2"
+        style={{ background: color }}
+      />
+    </button>
   );
 }
