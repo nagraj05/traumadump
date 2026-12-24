@@ -9,6 +9,7 @@ import { OpenBook } from "./open-book";
 import "./shelf.css";
 import { SignOutButton } from "./sign-out";
 import { ThemePicker } from "./theme-picker";
+import { useOwner } from "./use-owner";
 import { YearDial } from "./year-dial";
 
 const FIRST_YEAR = 2025;
@@ -17,14 +18,19 @@ const pages = (count: number) => `${count} ${count === 1 ? "page" : "pages"}`;
 
 export function Shelf({
   written,
+  name,
   children,
 }: {
   /** Days that have an entry, as YYYY-MM-DD. */
   written: string[];
+  /** The owner's name as the server knows it. Empty if they have none. */
+  name: string;
   children: ReactNode;
 }) {
   const root = useRef<HTMLDivElement>(null);
   const today = useToday();
+  // The browser hears about a new name first, right after it is changed.
+  const firstName = (useOwner()?.owner.name ?? name).trim().split(/\s+/)[0];
   const [picked, setPicked] = useState<number | null>(null);
   const [opened, setOpened] = useState<{ index: number; from: DOMRect } | null>(null);
 
@@ -65,11 +71,11 @@ export function Shelf({
   );
 
   return (
-    <div ref={root} className="min-h-svh px-[4vw] pt-[max(1.5rem,4vh)] pb-16">
+    <div ref={root} className="flex min-h-svh flex-col px-[4vw] pt-[max(1.5rem,4vh)] pb-16 lg:py-6">
       <header className="on-scene flex min-h-20 items-center justify-between gap-3">
         <div>
-          <h1 className="text-[2rem] leading-none font-bold tracking-[-0.04em] sm:text-6xl">
-            Dear diary,
+          <h1 className="wrap-anywhere text-[2rem] leading-none font-bold tracking-[-0.04em] sm:text-5xl">
+            Dear {firstName || "diary"},
           </h1>
           <p aria-live="polite" className="mt-2 font-medium sm:text-lg">
             {year && (total ? `${pages(total)} written in ${year}` : `Nothing written in ${year}`)}
@@ -83,8 +89,8 @@ export function Shelf({
         </div>
       </header>
 
-      <div className="mt-8 lg:mt-10">
-        <ol className="grid grid-cols-3 gap-x-5 gap-y-8 sm:grid-cols-4 sm:gap-x-10 sm:gap-y-10 xl:grid-cols-6 xl:gap-x-16">
+      <div className="mt-8 lg:my-auto lg:pt-6">
+        <ol className="library grid grid-cols-3 gap-x-5 gap-y-8 sm:grid-cols-4 sm:gap-x-10 sm:gap-y-10">
           {MONTHS.map((month, index) => {
             const ahead = Boolean(today && year && new Date(year, index, 1) > today);
             const current = year === thisYear && today?.getMonth() === index;
@@ -116,7 +122,7 @@ export function Shelf({
                   >
                     <Book index={index} year={year} ribbon={current} />
                   </span>
-                  <span className="on-scene mt-3 block font-medium sm:text-lg">{status}</span>
+                  <span className="on-scene mt-3 block font-medium lg:mt-2 lg:leading-6">{status}</span>
                 </button>
               </li>
             );

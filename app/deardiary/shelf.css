@@ -10,6 +10,17 @@
 .cover-slot {
   container-type: inline-size;
 }
+/* On a desktop the whole year fits in the window: two rows of six, each book as big
+   as the width or the height allows. 16.5rem is everything that isn't a book. */
+@media (min-width: 1024px) {
+  .library {
+    --by-width: calc((92vw - 5 * 2.5rem) / 6);
+    --by-height: calc((100svh - 16.5rem) / 2 * 0.72);
+    grid-template-columns: repeat(6, max(5rem, min(var(--by-width), var(--by-height))));
+    justify-content: space-between;
+    row-gap: 1.75rem;
+  }
+}
 .cover-book {
   --h: calc(100cqw / 0.72);
   height: var(--h);

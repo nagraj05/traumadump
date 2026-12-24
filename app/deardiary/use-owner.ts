@@ -2,6 +2,7 @@
 
 import { useUser } from "@clerk/nextjs";
 import { MONTHS } from "./months";
+import { ownerName } from "./owner-name";
 
 export type Owner = {
   name: string;
@@ -17,9 +18,9 @@ export function useOwner() {
   const { user } = useUser();
   if (!user) return null;
 
-  const { penName, doodle } = user.unsafeMetadata;
+  const { doodle } = user.unsafeMetadata;
   const owner: Owner = {
-    name: typeof penName === "string" ? penName : (user.firstName ?? ""),
+    name: ownerName(user),
     email: user.primaryEmailAddress?.emailAddress ?? "",
     joined: user.createdAt,
     doodle:

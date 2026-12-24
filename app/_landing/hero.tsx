@@ -2,7 +2,6 @@
 
 import { useRef, type MouseEvent } from "react";
 import { gsap, MOTION_OK, useGSAP } from "../_lib/gsap";
-import { SignIn } from "./sign-in";
 
 const UPRIGHT = [..."trauma"];
 const FALLEN = [
@@ -80,7 +79,6 @@ export function Hero() {
         >
           A diary with one reader. Me.
         </p>
-        <div className="flex items-center gap-7">
         <a
           data-intro
           data-line
@@ -90,14 +88,6 @@ export function Hero() {
         >
           Go to today
         </a>
-          <SignIn
-            data-intro
-            data-line
-            className="cursor-pointer bg-ink-pale px-6 py-3 text-lg font-bold text-ink transition-colors hover:bg-white sm:text-xl"
-          >
-            Sign in
-          </SignIn>
-        </div>
       </div>
 
       <h1
