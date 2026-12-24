@@ -1,3 +1,4 @@
+import { ClerkProvider } from "@clerk/nextjs";
 import type { Metadata } from "next";
 import { Familjen_Grotesk, Reenie_Beanie } from "next/font/google";
 import "./globals.css";
@@ -26,7 +27,20 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${familjen.variable} ${reenie.variable} antialiased`}
     >
-      <body className="font-sans">{children}</body>
+      <body className="font-sans">
+        <ClerkProvider
+          appearance={{
+            variables: {
+              colorPrimary: "#2135b8",
+              colorForeground: "#17237a",
+              fontFamily: "var(--font-familjen)",
+              borderRadius: "0.25rem",
+            },
+          }}
+        >
+          {children}
+        </ClerkProvider>
+      </body>
     </html>
   );
 }

@@ -1,24 +1,12 @@
 "use client";
 
-import { useRef, useSyncExternalStore } from "react";
-import { gsap, MOTION_OK, noise, useGSAP } from "./gsap";
+import { useRef } from "react";
+import { gsap, MOTION_OK, noise, useGSAP } from "../_lib/gsap";
+import { useToday } from "../_lib/use-today";
+import { SignIn } from "./sign-in";
 
-// A tab left open overnight picks up the new date when it is looked at again.
-function onReturn(callback: () => void) {
-  document.addEventListener("visibilitychange", callback);
-  return () => document.removeEventListener("visibilitychange", callback);
-}
-
-/** Today in the reader's own time zone. Null in the prerendered HTML. */
-function useToday() {
-  const key = useSyncExternalStore(
-    onReturn,
-    () => new Date().toDateString(),
-    () => null,
-  );
-  if (!key) return null;
-
-  const date = new Date(key);
+/** How far through the year the given date is. */
+function progress(date: Date) {
   const year = date.getFullYear();
   const dayOf = (d: Date) =>
     Math.round((Date.UTC(year, d.getMonth(), d.getDate()) - Date.UTC(year, 0, 0)) / 864e5);
@@ -46,7 +34,8 @@ function strokePath(index: number) {
 
 export function Today() {
   const root = useRef<HTMLDivElement>(null);
-  const today = useToday();
+  const date = useToday();
+  const today = date && progress(date);
   const day = today?.day ?? 0;
   const total = today?.total ?? 365;
 
@@ -144,6 +133,12 @@ export function Today() {
           <p data-written className="w-fit">
             Start anywhere.
           </p>
+          <SignIn
+            data-written
+            className="cursor-pointer underline decoration-margin-red decoration-2 underline-offset-[0.12em]"
+          >
+            Sign in to write
+          </SignIn>
         </div>
       </section>
     </div>

@@ -1,6 +1,12 @@
 import { clerkMiddleware } from "@clerk/nextjs/server";
+import { NextResponse } from "next/server";
 
-export default clerkMiddleware();
+// A convenience, not a lock: /deardiary checks the session itself.
+export default clerkMiddleware(async (auth, request) => {
+  if (request.nextUrl.pathname !== "/") return;
+  const { userId } = await auth();
+  if (userId) return NextResponse.redirect(new URL("/deardiary", request.url));
+});
 
 export const config = {
   matcher: [

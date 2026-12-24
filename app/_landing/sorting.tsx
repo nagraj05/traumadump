@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useRef } from "react";
-import { gsap, MOTION_OK, noise, useGSAP } from "./gsap";
+import { gsap, MOTION_OK, noise, useGSAP } from "../_lib/gsap";
 
 const ENTRY =
   "Couldn’t sleep again. Kept replaying one conversation from Tuesday. Walked the long way home, bought oranges, felt slightly more like a person. Wrote it all down. It’s smaller now.";

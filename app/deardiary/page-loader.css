@@ -1,0 +1,55 @@
+.page-loader {
+  --rule: 2.75rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .page-loader-line {
+    stroke-dasharray: 1 2;
+    animation: page-loader-write 2.2s cubic-bezier(0.45, 0, 0.4, 1) infinite;
+  }
+  .page-loader-pen {
+    offset-rotate: 0deg;
+    animation: page-loader-ride 2.2s cubic-bezier(0.45, 0, 0.4, 1) infinite;
+  }
+  .page-loader-enter {
+    animation: page-loader-rise 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+
+/* Without motion the line is simply written and the pen rests at its end. */
+@media (prefers-reduced-motion: reduce) {
+  .page-loader-pen {
+    offset-rotate: 0deg;
+    offset-distance: 100%;
+  }
+}
+
+@keyframes page-loader-write {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 1;
+  }
+  75%,
+  88% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+@keyframes page-loader-ride {
+  0% {
+    offset-distance: 0%;
+  }
+  75%,
+  100% {
+    offset-distance: 100%;
+  }
+}
+@keyframes page-loader-rise {
+  from {
+    transform: translateY(100%);
+  }
+}
