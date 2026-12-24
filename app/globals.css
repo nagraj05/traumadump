@@ -1,26 +1,81 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Ballpoint on an exercise book */
+  --ink: #2135b8;
+  --ink-pale: #e4e9ff;
+  --paper: #f4f6f9;
+  --rule-line: #c3cdea;
+  --margin-red: #e5484d;
+
+  /* One ruled line. Handwriting is set on this grid. */
+  --rule: clamp(2.75rem, min(2rem + 3.6vw, 10svh), 5.25rem);
+  --margin-x: clamp(2.5rem, 11vw, 11rem);
+
+  color-scheme: light;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-ink: var(--ink);
+  --color-ink-pale: var(--ink-pale);
+  --color-paper: var(--paper);
+  --color-rule-line: var(--rule-line);
+  --color-margin-red: var(--margin-red);
+  --font-sans: var(--font-familjen);
+  --font-hand: var(--font-reenie);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+::selection {
+  background: var(--margin-red);
+  color: var(--paper);
+}
+
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 6px;
+}
+
+@utility ruled {
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--margin-red), var(--margin-red)),
+    linear-gradient(
+      to bottom,
+      transparent calc(100% - 1.5px),
+      var(--rule-line) calc(100% - 1.5px)
+    );
+  background-size:
+    2px 100%,
+    100% var(--rule);
+  background-position:
+    calc(var(--margin-x) - 1.25rem) 0,
+    0 0;
+  background-repeat: no-repeat, repeat;
+}
+
+/* Handwriting whose baseline rests on the ruled lines. */
+@utility handwriting {
+  font-family: var(--font-hand);
+  font-size: calc(var(--rule) * 1.02);
+  line-height: var(--rule);
+}
+
+/* Room to scroll through the sorting scene. Without motion it is just a page. */
+@utility sorting-track {
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    height: 380svh;
+    background: var(--ink);
+  }
+}
+
+/* Hidden until GSAP takes over, so nothing flashes before hydration. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-intro] {
+    visibility: hidden;
+  }
 }
