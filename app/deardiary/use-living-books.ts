@@ -3,7 +3,7 @@ import { gsap, MOTION_OK, useGSAP } from "../_lib/gsap";
 import { coverAct } from "./cover-art";
 
 /**
- * Brings the library to life: the books pop up, each cover plays its act once, and from
+ * Brings the library to life: the books settle in, each cover plays its act once, and from
  * then on they take turns. The one under the pointer tilts with it and keeps playing.
  */
 export function useLivingBooks(root: RefObject<HTMLElement | null>, year: number | undefined) {
@@ -16,15 +16,12 @@ export function useLivingBooks(root: RefObject<HTMLElement | null>, year: number
           .timeline()
           .set("[data-intro]", { visibility: "visible" })
           .from("[data-intro]", {
-            rotationX: -85,
-            y: 30,
+            y: 18,
             opacity: 0,
-            transformPerspective: 900,
-            transformOrigin: "50% 100%",
-            duration: 0.85,
-            ease: "back.out(1.7)",
-            stagger: 0.045,
-            clearProps: "transform,transformOrigin,opacity",
+            duration: 0.6,
+            ease: "power2.out",
+            stagger: 0.035,
+            clearProps: "transform,opacity",
           });
 
         const buttons = gsap.utils

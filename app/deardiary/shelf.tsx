@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState, type ReactNode } from "react";
+import { FIRST_YEAR } from "../_lib/dates";
 import { useToday } from "../_lib/use-today";
 import { Book } from "./book";
 import { MONTHS } from "./months";
@@ -11,8 +12,6 @@ import { ThemePicker } from "./theme-picker";
 import { useLivingBooks } from "./use-living-books";
 import { useOwner } from "./use-owner";
 import { YearDial } from "./year-dial";
-
-const FIRST_YEAR = 2025;
 
 const pages = (count: number) => `${count} ${count === 1 ? "page" : "pages"}`;
 

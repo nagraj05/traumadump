@@ -1,11 +1,11 @@
-import { auth } from "@clerk/nextjs/server";
 import type { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { parseDateKey } from "../../_lib/dates";
 import { loadEntry } from "../../_lib/entries";
 import { savePage } from "../actions";
 import { PageLoader } from "../page-loader";
+import { requireWriter } from "../require-writer";
 import { PageEditor } from "./page-editor";
 
 export const metadata: Metadata = { title: "Dear diary" };
@@ -21,8 +21,7 @@ export default function DayPage({ params }: PageProps<"/deardiary/[date]">) {
 }
 
 async function Day({ date }: { date: string }) {
-  const { userId } = await auth();
-  if (!userId) redirect("/");
+  const userId = await requireWriter();
   if (!parseDateKey(date)) notFound();
 
   return (

@@ -1,9 +1,8 @@
-import { auth } from "@clerk/nextjs/server";
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { listWrittenDates } from "../../_lib/entries";
 import { PageLoader } from "../page-loader";
+import { requireWriter } from "../require-writer";
 import { Backdrop } from "../scenes";
 import { Me } from "./me";
 
@@ -21,7 +20,6 @@ export default function MePage() {
 }
 
 async function Owned() {
-  const { userId } = await auth();
-  if (!userId) redirect("/");
+  const userId = await requireWriter();
   return <Me written={await listWrittenDates(userId)} />;
 }

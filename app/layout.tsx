@@ -16,9 +16,7 @@ const reenie = Reenie_Beanie({
 
 export const metadata: Metadata = {
   title: "traumadump",
-  description: "A diary with one reader.",
-  // Personal site: ask search engines to leave it alone.
-  robots: { index: false, follow: false },
+  description: "A private online diary. One page a day, encrypted before it is stored.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

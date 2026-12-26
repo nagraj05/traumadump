@@ -1,16 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { parseDateKey } from "../../_lib/dates";
 import { strokePath } from "../../_lib/tally";
 import { useToday } from "../../_lib/use-today";
+import type { SaveResult } from "../actions";
 import { Badge } from "../badge";
 import { Doodle } from "../doodles";
 import { MONTHS } from "../months";
 import { SignOutButton } from "../sign-out";
 import { ThemePicker } from "../theme-picker";
 import type { Owner, OwnerChange } from "../use-owner";
+import { DeleteDialog } from "./delete-dialog";
+
+const BUTTON =
+  "cursor-pointer rounded-[1.1rem_0.8rem_1rem_0.85rem] bg-desk-text px-4 py-2 text-sm font-bold text-desk text-shadow-none transition-[rotate] hover:-rotate-1";
 
 const dayNumber = (d: Date) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5;
 const longDate = (d: Date) =>
@@ -37,13 +42,16 @@ export function OwnerPage({
   written,
   onChange,
   onSecurity,
+  onDelete,
 }: {
   owner: Owner;
   written: string[];
   onChange: (change: OwnerChange) => Promise<void>;
   onSecurity: () => void;
+  onDelete: () => Promise<SaveResult>;
 }) {
   const today = useToday();
+  const deleteDialog = useRef<HTMLDialogElement>(null);
   const [name, setName] = useState(owner.name);
   const [doodle, setDoodle] = useState(owner.doodle);
   const [saving, setSaving] = useState(false);
@@ -168,15 +176,36 @@ export function OwnerPage({
             {today && first && <p>The first page is from {longDate(first)}.</p>}
             {today && owner.joined && <p>You got this diary on {longDate(owner.joined)}.</p>}
           </div>
-          <button
-            type="button"
-            onClick={onSecurity}
-            className="mt-5 cursor-pointer rounded-[1.1rem_0.8rem_1rem_0.85rem] bg-desk-text px-4 py-2 text-sm font-bold text-desk text-shadow-none transition-[rotate] hover:-rotate-1"
-          >
-            Password and security
-          </button>
+          <div className="mt-5 flex flex-wrap gap-2.5">
+            {written.length > 0 && (
+              // A file, not a page: the browser saves it, or shows the reason it can't.
+              // eslint-disable-next-line @next/next/no-html-link-for-pages
+              <a href="/deardiary/download" className={BUTTON}>
+                Download my diary
+              </a>
+            )}
+            <button type="button" onClick={onSecurity} className={BUTTON}>
+              Password and security
+            </button>
+          </div>
+          <p className="mt-4 flex flex-wrap gap-x-5 text-sm font-medium">
+            <button
+              type="button"
+              onClick={() => deleteDialog.current?.showModal()}
+              className="cursor-pointer py-1 underline underline-offset-4"
+            >
+              Delete everything
+            </button>
+            <Link href="/privacy" className="py-1 underline underline-offset-4">
+              Privacy
+            </Link>
+            <Link href="/terms" className="py-1 underline underline-offset-4">
+              Terms
+            </Link>
+          </p>
         </section>
       </div>
+      <DeleteDialog ref={deleteDialog} pages={written.length} onDelete={onDelete} />
     </div>
   );
 }

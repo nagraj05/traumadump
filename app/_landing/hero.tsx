@@ -77,7 +77,7 @@ export function Hero() {
           data-line
           className="max-w-[17ch] text-3xl leading-[1.1] font-medium tracking-tight text-balance sm:text-5xl"
         >
-          A diary with one reader. Me.
+          A place to put the day down.
         </p>
         <a
           data-intro

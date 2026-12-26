@@ -127,7 +127,7 @@ export function Today() {
             data-written
             className="cursor-pointer underline decoration-margin-red decoration-2 underline-offset-[0.12em]"
           >
-            Sign in to write
+            Start writing
           </SignIn>
         </div>
       </section>

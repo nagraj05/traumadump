@@ -1,6 +1,7 @@
 "use client";
 
 import type { Ref } from "react";
+import "../note.css";
 
 /** Asks what to do with unsaved words. Open it with showModal(). */
 export function LeaveDialog({
