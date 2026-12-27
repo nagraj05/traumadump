@@ -25,6 +25,7 @@ export function BadgeLink({ doodle }: { doodle?: number }) {
       className="rounded-full transition-[rotate,scale] duration-300 outline-offset-3 hover:scale-108 hover:rotate-8"
     >
       <Badge doodle={doodle} className="size-12 sm:size-14" />
+      <span className="thumb-label">You</span>
     </Link>
   );
 }

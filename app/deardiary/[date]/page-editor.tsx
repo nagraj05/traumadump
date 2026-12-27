@@ -15,8 +15,13 @@ import { MONTHS } from "../months";
 import { pageFonts } from "./fonts";
 import { Icon } from "./icons";
 import { LeaveDialog } from "./leave-dialog";
+import "../thumb-bar.css";
 import "./page-editor.css";
 import { Toolbar } from "./toolbar";
+import { useAboveKeyboard } from "./use-above-keyboard";
+
+// Room to leave around the caret, so the header or the phone's bottom bar never hides it.
+const CLEAR = { top: 80, right: 0, bottom: 110, left: 0 };
 
 const extensions = [
   StarterKit.configure({
@@ -44,6 +49,7 @@ export function PageEditor({
   save: (date: string, body: string) => Promise<SaveResult>;
 }) {
   const root = useRef<HTMLDivElement>(null);
+  const bar = useRef<HTMLDivElement>(null);
   // Counts edits, so typing during a save still leaves the page unsaved.
   const edits = useRef(0);
   const saving = useRef(false);
@@ -54,6 +60,8 @@ export function PageEditor({
   const [everSaved, setEverSaved] = useState(initial !== null);
   const [error, setError] = useState<string | null>(null);
 
+  useAboveKeyboard(bar);
+
   const date = parseDateKey(dateKey)!;
   const month = MONTHS[date.getMonth()];
 
@@ -62,7 +70,11 @@ export function PageEditor({
     content: initial,
     autofocus: "end",
     immediatelyRender: false,
-    editorProps: { attributes: { "aria-label": "Diary entry", role: "textbox", "aria-multiline": "true" } },
+    editorProps: {
+      attributes: { "aria-label": "Diary entry", role: "textbox", "aria-multiline": "true" },
+      scrollThreshold: CLEAR,
+      scrollMargin: CLEAR,
+    },
     onUpdate: () => {
       edits.current += 1;
       setStatus("unsaved");
@@ -150,8 +162,11 @@ export function PageEditor({
       ref={root}
       className={`entry ${pageFonts} flex min-h-svh flex-col bg-paper`}
     >
-      <header className="sticky top-0 z-10 bg-paper text-ink" style={{ borderTop: `5px solid ${month.cover}` }}>
-        <div className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 px-[4vw] py-2.5 lg:grid-cols-[1fr_auto_1fr]">
+      <header className="z-10 bg-paper md:sticky md:top-0 text-ink" style={{ borderTop: `5px solid ${month.cover}` }}>
+        <div
+          ref={bar}
+          className="thumb-bar items-center md:grid md:grid-cols-[1fr_auto] md:gap-x-4 md:gap-y-2 md:px-[4vw] md:py-2.5 lg:grid-cols-[1fr_auto_1fr]"
+        >
           <Link
             href="/deardiary"
             onNavigate={(e) => {
@@ -159,15 +174,16 @@ export function PageEditor({
               e.preventDefault();
               leaveDialog.current?.showModal();
             }}
-            className="group flex w-fit items-center gap-2.5 font-bold"
+            aria-label="Shelf"
+            className="group flex w-fit shrink-0 items-center gap-2.5 font-bold max-md:size-11 max-md:justify-center"
           >
             <span className="grid size-9 place-items-center rounded-[48%_52%_45%_55%/55%_47%_53%_45%] bg-ink-pale transition-transform group-hover:-translate-x-1">
               <Icon name="back" />
             </span>
-            Shelf
+            <span className="max-md:hidden">Shelf</span>
           </Link>
 
-          <div className="order-last col-span-2 min-h-12 justify-self-center lg:order-none lg:col-span-1">
+          <div className="max-md:flex-1 md:order-last md:col-span-2 md:min-h-12 md:justify-self-center lg:order-none lg:col-span-1">
             {editor && <Toolbar editor={editor} />}
           </div>
 
@@ -175,14 +191,16 @@ export function PageEditor({
             type="button"
             onClick={() => void saveNow()}
             disabled={!editor || status !== "unsaved"}
-            className={`flex h-9 items-center gap-1.5 justify-self-end font-bold transition-colors ${
+            className={`flex h-9 shrink-0 items-center justify-center gap-1.5 justify-self-end max-md:h-11 max-md:min-w-[4.75rem] font-bold transition-colors ${
               status === "saved"
                 ? "px-1"
-                : "cursor-pointer rounded-[1.1rem_0.85rem_1rem_0.9rem] bg-ink px-5 text-paper enabled:hover:opacity-85 disabled:cursor-default disabled:opacity-70"
+                : "cursor-pointer rounded-[1.1rem_0.85rem_1rem_0.9rem] bg-ink px-4 text-paper md:px-5 enabled:hover:opacity-85 disabled:cursor-default disabled:opacity-70"
             }`}
           >
             {status === "saving" && "Saving…"}
             {status === "unsaved" && "Save"}
+            {/* Holds its place in the phone's bar until there is something to save. */}
+            {status === "saved" && !everSaved && <span className="opacity-45 md:hidden">Save</span>}
             {status === "saved" && everSaved && (
               <>
                 <Icon name="check" /> Saved
@@ -192,16 +210,19 @@ export function PageEditor({
           <span role="status" className="sr-only">
             {status === "unsaved" ? "Not saved yet" : status === "saved" && everSaved ? "Saved" : ""}
           </span>
+          {error && (
+            <p
+              role="alert"
+              className="bg-[#c9252b] px-4 py-2 font-medium text-white max-md:absolute max-md:inset-x-0 max-md:bottom-full max-md:mb-2 max-md:rounded-[1.1rem_0.85rem_1.15rem_0.9rem] md:order-last md:col-span-full md:-mx-[4vw] md:-mb-2.5 md:px-[4vw]"
+            >
+              {error}
+            </p>
+          )}
         </div>
-        {error && (
-          <p role="alert" className="bg-[#c9252b] px-[4vw] py-2 font-medium text-white">
-            {error}
-          </p>
-        )}
       </header>
 
       <main
-        className="ruled flex-1 pt-[calc(var(--rule)*2)] pr-[5vw] pb-[calc(var(--rule)*3)] pl-(--margin-x)"
+        className="ruled flex-1 pt-[calc(var(--rule)*2)] pr-[5vw] pb-[calc(var(--rule)*3)] max-md:pb-[calc(env(safe-area-inset-bottom)+7rem)] pl-(--margin-x)"
         onClick={(e) => {
           if (e.target === e.currentTarget) editor?.commands.focus("end");
         }}

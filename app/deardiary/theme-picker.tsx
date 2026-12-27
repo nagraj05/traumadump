@@ -28,19 +28,27 @@ export function ThemePicker() {
             strokeLinejoin="round"
           />
         </svg>
+        <span className="thumb-label">Theme</span>
       </button>
       <div
         id={id}
         popover="auto"
         onBeforeToggle={(e) => {
           if (e.newState !== "open") return;
-          // Hang it from the button. Absolute, so it scrolls with the page.
           const button = e.currentTarget.previousElementSibling!.getBoundingClientRect();
+          const { style } = e.currentTarget;
+          // In the bottom bar: centred just above it, and it stays put like the bar does.
+          if (button.top > window.innerHeight / 2) {
+            style.cssText = `position:fixed;inset:auto 0 ${window.innerHeight - button.top + 16}px;margin-inline:auto`;
+            return;
+          }
+          // In the header: hang it from the button. Absolute, so it scrolls with the page.
+          style.cssText = "";
           const right = document.documentElement.clientWidth - button.right;
-          e.currentTarget.style.top = `${button.bottom + window.scrollY + 10}px`;
-          e.currentTarget.style.right = `${Math.max(12, right - 60)}px`;
+          style.top = `${button.bottom + window.scrollY + 10}px`;
+          style.right = `${Math.max(12, right - 60)}px`;
         }}
-        className="absolute inset-auto m-0 rounded-[1.1rem_0.8rem_1.2rem_0.9rem] bg-surface p-4 text-ink text-shadow-none shadow-[0_24px_50px_-12px_rgb(6_10_40/0.55)]"
+        className="absolute inset-auto m-0 max-h-[calc(100dvh-7rem)] overflow-y-auto rounded-[1.1rem_0.8rem_1.2rem_0.9rem] bg-surface p-4 text-ink text-shadow-none shadow-[0_24px_50px_-12px_rgb(6_10_40/0.55)]"
       >
         <fieldset className="grid grid-cols-2 gap-x-4 gap-y-3">
           <legend className="sr-only">Theme</legend>

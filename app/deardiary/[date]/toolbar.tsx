@@ -80,11 +80,29 @@ export function Toolbar({ editor }: { editor: Editor }) {
   const font = FONTS.find((f) => f.value === state.font) ?? FONTS[0];
   const ink = INKS.find((i) => i.value === state.ink)?.swatch ?? state.ink ?? INKS[0].swatch;
 
-  const divider = <span aria-hidden className="mx-0.5 h-5 w-px shrink-0 bg-rule-line sm:mx-1.5" />;
+  const divider = <span aria-hidden className="mx-1.5 hidden h-5 w-px shrink-0 bg-rule-line md:block" />;
+
+  // In the row on wide screens. On phones they move into the font tray, to leave room.
+  const formats = (
+    <>
+      <Tool aria-label="Bold" title="Bold" aria-pressed={state.bold} active={state.bold} onClick={() => run().toggleBold().run()}>
+        <b>B</b>
+      </Tool>
+      <Tool aria-label="Italic" title="Italic" aria-pressed={state.italic} active={state.italic} onClick={() => run().toggleItalic().run()}>
+        <i className="font-serif">I</i>
+      </Tool>
+      <Tool aria-label="Underline" title="Underline" aria-pressed={state.underline} active={state.underline} onClick={() => run().toggleUnderline().run()}>
+        <u className="underline-offset-2">U</u>
+      </Tool>
+      <Tool aria-label="List" title="List" aria-pressed={state.bullets} active={state.bullets} onClick={() => run().toggleBulletList().run()}>
+        <Icon name="list" />
+      </Tool>
+    </>
+  );
 
   return (
-    <div ref={root} role="group" aria-label="Writing tools" className="relative">
-      <div className="flex items-center gap-0.5 rounded-[1.3rem_1.05rem_1.25rem_1.1rem] bg-surface p-1.5 shadow-[0_0_0_1.5px_var(--rule-line),0_8px_18px_-10px_rgb(15_26_92/0.45)]">
+    <div ref={root} role="group" aria-label="Writing tools" className="md:relative">
+      <div className="flex items-center gap-0.5 rounded-[1.3rem_1.05rem_1.25rem_1.1rem] bg-surface max-md:*:h-11 max-md:*:min-w-0 max-md:*:flex-1 md:p-1.5 md:shadow-[0_0_0_1.5px_var(--rule-line),0_8px_18px_-10px_rgb(15_26_92/0.45)]">
         {trayButton(
           "font",
           "Font and size",
@@ -121,18 +139,7 @@ export function Toolbar({ editor }: { editor: Editor }) {
           </span>,
         )}
         {divider}
-        <Tool aria-label="Bold" title="Bold" aria-pressed={state.bold} active={state.bold} onClick={() => run().toggleBold().run()}>
-          <b>B</b>
-        </Tool>
-        <Tool aria-label="Italic" title="Italic" aria-pressed={state.italic} active={state.italic} onClick={() => run().toggleItalic().run()}>
-          <i className="font-serif">I</i>
-        </Tool>
-        <Tool aria-label="Underline" title="Underline" aria-pressed={state.underline} active={state.underline} onClick={() => run().toggleUnderline().run()}>
-          <u className="underline-offset-2">U</u>
-        </Tool>
-        <Tool aria-label="List" title="List" aria-pressed={state.bullets} active={state.bullets} onClick={() => run().toggleBulletList().run()}>
-          <Icon name="list" />
-        </Tool>
+        <span className="hidden md:contents">{formats}</span>
         {divider}
         <Tool aria-label="Undo" title="Undo" disabled={!state.canUndo} onClick={() => run().undo().run()}>
           <Icon name="undo" />
@@ -143,10 +150,13 @@ export function Toolbar({ editor }: { editor: Editor }) {
       </div>
 
       {tray && (
-        <div className="absolute top-full left-0 mt-2 w-max max-w-full rounded-[1.1rem_0.85rem_1.15rem_0.9rem] bg-surface p-2.5 shadow-[0_0_0_1.5px_var(--rule-line),0_22px_40px_-16px_rgb(15_26_92/0.55)]">
+        <div className="absolute rounded-[1.1rem_0.85rem_1.15rem_0.9rem] bg-surface p-2.5 z-10 max-md:inset-x-0 max-md:bottom-full max-md:mb-2 max-md:max-h-[calc(100dvh-var(--keyboard,0px)-7rem)] max-md:overflow-y-auto md:top-full md:left-0 md:mt-2 md:w-max md:max-w-full shadow-[0_0_0_1.5px_var(--rule-line),0_22px_40px_-16px_rgb(15_26_92/0.55)]">
           {tray === "font" && (
             <>
-              <div className="flex flex-col">
+              <div className="mb-2 flex gap-1 border-b border-rule-line pb-2 *:h-11 *:flex-1 md:hidden">
+                {formats}
+              </div>
+              <div className="grid grid-cols-2 gap-x-1 max-md:*:h-11 md:flex md:flex-col">
                 {FONTS.map((f) => (
                   <Tool
                     key={f.label}
@@ -160,7 +170,7 @@ export function Toolbar({ editor }: { editor: Editor }) {
                   </Tool>
                 ))}
               </div>
-              <div className="mt-2 flex gap-0.5 border-t border-rule-line pt-2 text-sm">
+              <div className="mt-2 flex gap-0.5 max-md:*:h-11 max-md:*:flex-1 border-t border-rule-line pt-2 text-sm">
                 {SIZES.map((s) => (
                   <Tool
                     key={s.label}
@@ -179,7 +189,7 @@ export function Toolbar({ editor }: { editor: Editor }) {
           )}
 
           {tray === "ink" && (
-            <div className="flex">
+            <div className="flex max-md:justify-between">
               {INKS.map((i) => (
                 <Swatch
                   key={i.label}
@@ -193,7 +203,7 @@ export function Toolbar({ editor }: { editor: Editor }) {
           )}
 
           {tray === "highlight" && (
-            <div className="flex items-center">
+            <div className="flex items-center max-md:justify-between">
               {HIGHLIGHTS.map((h) => (
                 <Swatch
                   key={h.label}
@@ -237,7 +247,7 @@ function Swatch({
       aria-pressed={picked}
       onMouseDown={(e) => e.preventDefault()}
       onClick={onClick}
-      className="group grid size-10 cursor-pointer place-items-center rounded-full outline-offset-0"
+      className="group grid size-10 cursor-pointer place-items-center rounded-full outline-offset-0 max-md:h-11"
     >
       <span
         className="size-6 rounded-[48%_52%_45%_55%/55%_47%_53%_45%] ring-ink ring-offset-2 ring-offset-surface transition-[scale] group-hover:scale-115 group-aria-pressed:ring-2"

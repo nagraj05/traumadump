@@ -139,7 +139,7 @@ export function OpenBook({
         type="button"
         data-close
         onClick={close}
-        className="absolute top-5 right-[4vw] cursor-pointer border-b-2 border-current py-1 text-lg font-medium text-[#e4e9ff] hover:text-white"
+        className="absolute top-5 right-[4vw] cursor-pointer border-b-2 border-current py-1 text-lg font-medium text-[#e4e9ff] md:hover:text-white max-md:inset-x-0 max-md:top-auto max-md:bottom-[calc(env(safe-area-inset-bottom)+1.5rem)] max-md:mx-auto max-md:w-fit max-md:rounded-[1.5rem_1.25rem_1.45rem_1.3rem] max-md:border-0 max-md:bg-[#e4e9ff] max-md:px-8 max-md:py-3.5 max-md:font-bold max-md:text-[#0f1a5c]"
       >
         Put it back
       </button>

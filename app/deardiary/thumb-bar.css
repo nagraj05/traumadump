@@ -1,0 +1,79 @@
+/* On phones a page's controls float at the bottom, in reach of a thumb. From 48rem up
+   (Tailwind's md) this does nothing and the controls stay in the header. */
+.thumb-label {
+  display: none;
+}
+
+@media (width < 48rem) {
+  .thumb-bar {
+    position: fixed;
+    z-index: 20;
+    inset-inline: max(0.6rem, env(safe-area-inset-left), env(safe-area-inset-right));
+    /* --keyboard is set by useAboveKeyboard, where there is typing. */
+    bottom: calc(max(env(safe-area-inset-bottom), var(--keyboard, 0px)) + 0.6rem);
+    display: flex;
+    align-items: center;
+    max-width: 30rem;
+    margin-inline: auto;
+    padding: 0.4rem;
+    border-radius: 1.5rem 1.25rem 1.45rem 1.3rem;
+    background: var(--surface);
+    color: var(--ink);
+    text-shadow: none;
+    box-shadow:
+      0 0 0 1.5px var(--rule-line),
+      0 14px 30px -8px rgb(6 10 40 / 0.5);
+  }
+
+  /* The books page: equal places, each an icon over its name. */
+  .thumb-nav > * {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .thumb-nav > :is(a, button) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.2rem;
+    width: auto;
+    height: 3.5rem;
+    border-radius: 1.1rem 0.9rem 1.05rem 0.95rem;
+    font-size: 0.8125rem;
+    line-height: 1;
+    font-weight: 700;
+    rotate: none;
+    scale: none;
+  }
+  .thumb-nav > :is(a, button):active {
+    background: var(--ink-pale);
+  }
+  .thumb-nav .thumb-label {
+    display: block;
+  }
+  .thumb-nav > :is(a, button) > svg {
+    width: 1.6rem;
+    height: 1.6rem;
+  }
+  .thumb-nav .badge {
+    width: 1.6rem;
+    height: 1.6rem;
+    box-shadow: 0 0 0 1.5px var(--ink);
+  }
+  .thumb-nav .year-dial {
+    --row: 1.2rem;
+    width: auto;
+    touch-action: pan-y;
+  }
+  .thumb-nav .year-dial label {
+    justify-content: center;
+  }
+  .thumb-nav [data-year] {
+    font-size: 1.25rem;
+  }
+
+  /* Keeps the line being written clear of the bar. */
+  html:has(.entry) {
+    scroll-padding-bottom: 7rem;
+  }
+}
