@@ -21,7 +21,7 @@ export function BadgeLink({ doodle }: { doodle?: number }) {
     <Link
       href="/deardiary/me"
       aria-label="Your page"
-      title="Your page"
+      data-tip="Your page"
       className="rounded-full transition-[rotate,scale] duration-300 outline-offset-3 hover:scale-108 hover:rotate-8"
     >
       <Badge doodle={doodle} className="size-12 sm:size-14" />

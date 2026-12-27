@@ -2,10 +2,14 @@
 
 import { useEditorState, type Editor } from "@tiptap/react";
 import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { chooseDock, DOCKS, useDock, type Dock } from "./dock";
 import { Icon } from "./icons";
 import { FONTS, HIGHLIGHTS, INKS, SIZES } from "./palette";
 
-type Tray = "font" | "ink" | "highlight";
+type Tray = "font" | "ink" | "highlight" | "move";
+
+/** Tips open away from the edge the tools are on. */
+const TIP_SIDE = { top: "bottom", bottom: "top", left: "right", right: "left" } as const;
 
 /** A button that leaves the text selection alone when pressed. */
 function Tool({
@@ -28,6 +32,8 @@ function Tool({
 export function Toolbar({ editor }: { editor: Editor }) {
   const [tray, setTray] = useState<Tray | null>(null);
   const root = useRef<HTMLDivElement>(null);
+  const mover = useRef<HTMLButtonElement>(null);
+  const dock = useDock();
 
   const state = useEditorState({
     editor,
@@ -68,7 +74,7 @@ export function Toolbar({ editor }: { editor: Editor }) {
   const trayButton = (name: Tray, label: string, face: ReactNode) => (
     <Tool
       aria-label={label}
-      title={label}
+      data-tip={label}
       aria-expanded={tray === name}
       active={tray === name}
       onClick={() => setTray(tray === name ? null : name)}
@@ -80,29 +86,29 @@ export function Toolbar({ editor }: { editor: Editor }) {
   const font = FONTS.find((f) => f.value === state.font) ?? FONTS[0];
   const ink = INKS.find((i) => i.value === state.ink)?.swatch ?? state.ink ?? INKS[0].swatch;
 
-  const divider = <span aria-hidden className="mx-1.5 hidden h-5 w-px shrink-0 bg-rule-line md:block" />;
+  const divider = <span aria-hidden className="tools-divider mx-1.5 hidden h-5 w-px shrink-0 bg-rule-line md:block" />;
 
   // In the row on wide screens. On phones they move into the font tray, to leave room.
   const formats = (
     <>
-      <Tool aria-label="Bold" title="Bold" aria-pressed={state.bold} active={state.bold} onClick={() => run().toggleBold().run()}>
+      <Tool aria-label="Bold" data-tip="Bold" data-tip-keys="Ctrl B" aria-pressed={state.bold} active={state.bold} onClick={() => run().toggleBold().run()}>
         <b>B</b>
       </Tool>
-      <Tool aria-label="Italic" title="Italic" aria-pressed={state.italic} active={state.italic} onClick={() => run().toggleItalic().run()}>
+      <Tool aria-label="Italic" data-tip="Italic" data-tip-keys="Ctrl I" aria-pressed={state.italic} active={state.italic} onClick={() => run().toggleItalic().run()}>
         <i className="font-serif">I</i>
       </Tool>
-      <Tool aria-label="Underline" title="Underline" aria-pressed={state.underline} active={state.underline} onClick={() => run().toggleUnderline().run()}>
+      <Tool aria-label="Underline" data-tip="Underline" data-tip-keys="Ctrl U" aria-pressed={state.underline} active={state.underline} onClick={() => run().toggleUnderline().run()}>
         <u className="underline-offset-2">U</u>
       </Tool>
-      <Tool aria-label="List" title="List" aria-pressed={state.bullets} active={state.bullets} onClick={() => run().toggleBulletList().run()}>
+      <Tool aria-label="List" data-tip="List" data-tip-keys="Ctrl Shift 8" aria-pressed={state.bullets} active={state.bullets} onClick={() => run().toggleBulletList().run()}>
         <Icon name="list" />
       </Tool>
     </>
   );
 
   return (
-    <div ref={root} role="group" aria-label="Writing tools" className="md:relative">
-      <div className="flex items-center gap-0.5 rounded-[1.3rem_1.05rem_1.25rem_1.1rem] bg-surface max-md:*:h-11 max-md:*:min-w-0 max-md:*:flex-1 md:p-1.5 md:shadow-[0_0_0_1.5px_var(--rule-line),0_8px_18px_-10px_rgb(15_26_92/0.45)]">
+    <div ref={root} role="group" aria-label="Writing tools" data-tip-side={TIP_SIDE[dock]} className="md:relative">
+      <div className="tools-row flex items-center gap-0.5 rounded-[1.3rem_1.05rem_1.25rem_1.1rem] bg-surface max-md:*:h-11 max-md:*:min-w-0 max-md:*:flex-1 md:p-1.5 md:shadow-[0_0_0_1.5px_var(--rule-line),0_8px_18px_-10px_rgb(15_26_92/0.45)]">
         {trayButton(
           "font",
           "Font and size",
@@ -111,10 +117,10 @@ export function Toolbar({ editor }: { editor: Editor }) {
               className="leading-none whitespace-nowrap"
               style={{ fontFamily: font.value, fontSize: `calc(${font.sample} * 0.82)` }}
             >
-              <span className="sm:hidden">Aa</span>
-              <span className="hidden sm:inline">{font.label}</span>
+              <span className="tools-font-short sm:hidden">Aa</span>
+              <span className="tools-font-long hidden sm:inline">{font.label}</span>
             </span>
-            <span className="hidden sm:inline">
+            <span className="tools-font-long hidden sm:inline">
               <Icon name="down" />
             </span>
           </span>,
@@ -141,16 +147,34 @@ export function Toolbar({ editor }: { editor: Editor }) {
         {divider}
         <span className="hidden md:contents">{formats}</span>
         {divider}
-        <Tool aria-label="Undo" title="Undo" disabled={!state.canUndo} onClick={() => run().undo().run()}>
+        <Tool aria-label="Undo" data-tip="Undo" data-tip-keys="Ctrl Z" disabled={!state.canUndo} onClick={() => run().undo().run()}>
           <Icon name="undo" />
         </Tool>
-        <Tool aria-label="Redo" title="Redo" disabled={!state.canRedo} onClick={() => run().redo().run()}>
+        <Tool aria-label="Redo" data-tip="Redo" data-tip-keys="Ctrl Shift Z" disabled={!state.canRedo} onClick={() => run().redo().run()}>
           <Icon name="redo" />
+        </Tool>
+        {divider}
+        <Tool
+          ref={mover}
+          aria-label="Move toolbar"
+          data-tip="Move toolbar"
+          aria-expanded={tray === "move"}
+          active={tray === "move"}
+          className="max-md:hidden"
+          onClick={() => setTray(tray === "move" ? null : "move")}
+        >
+          <DockIcon dock={dock} />
         </Tool>
       </div>
 
       {tray && (
-        <div className="absolute rounded-[1.1rem_0.85rem_1.15rem_0.9rem] bg-surface p-2.5 z-10 max-md:inset-x-0 max-md:bottom-full max-md:mb-2 max-md:max-h-[calc(100dvh-var(--keyboard,0px)-7rem)] max-md:overflow-y-auto md:top-full md:left-0 md:mt-2 md:w-max md:max-w-full shadow-[0_0_0_1.5px_var(--rule-line),0_22px_40px_-16px_rgb(15_26_92/0.55)]">
+        <div
+          // A side bar's menu runs across, so its tips go above rather than over the next choice.
+          data-tip-side={dock === "top" ? "bottom" : "top"}
+          className={`tools-tray absolute rounded-[1.1rem_0.85rem_1.15rem_0.9rem] bg-surface p-2.5 z-10 max-md:inset-x-0 max-md:bottom-full max-md:mb-2 max-md:max-h-[calc(100dvh-var(--keyboard,0px)-7rem)] max-md:overflow-y-auto md:top-full md:mt-2 md:w-max md:max-w-full shadow-[0_0_0_1.5px_var(--rule-line),0_22px_40px_-16px_rgb(15_26_92/0.55)] ${
+            tray === "move" ? "tools-tray-move md:right-0" : "md:left-0"
+          }`}
+        >
           {tray === "font" && (
             <>
               <div className="mb-2 flex gap-1 border-b border-rule-line pb-2 *:h-11 *:flex-1 md:hidden">
@@ -186,6 +210,28 @@ export function Toolbar({ editor }: { editor: Editor }) {
                 ))}
               </div>
             </>
+          )}
+
+          {tray === "move" && (
+            <div role="group" aria-label="Toolbar position" className="flex gap-0.5 text-sm max-md:hidden">
+              {DOCKS.map((place) => (
+                <Tool
+                  key={place}
+                  aria-pressed={dock === place}
+                  active={dock === place}
+                  className="h-auto! w-16 gap-1 py-2 capitalize"
+                  onClick={() => {
+                    chooseDock(place);
+                    setTray(null);
+                    // This menu is gone now, so keyboard users go back to its button.
+                    if (root.current?.contains(document.activeElement)) mover.current?.focus();
+                  }}
+                >
+                  <DockIcon dock={place} />
+                  {place}
+                </Tool>
+              ))}
+            </div>
           )}
 
           {tray === "ink" && (
@@ -228,6 +274,27 @@ export function Toolbar({ editor }: { editor: Editor }) {
   );
 }
 
+const EDGES: Record<Dock, string> = {
+  top: "M7 8.500H17",
+  bottom: "M7 15.500H17",
+  left: "M7.500 8.500V15.500",
+  right: "M16.500 8.500V15.500",
+};
+
+/** A small page with a bar along the edge where the tools sit. */
+function DockIcon({ dock }: { dock: Dock }) {
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" fill="none" className="size-5" stroke="currentColor" strokeLinecap="round">
+      <path
+        d="M4 4.500C9 4 15 4 20 4.500C20.500 9 20.500 15 20 19.500C15 20 9 20 4 19.500C3.500 15 3.500 9 4 4.500Z"
+        strokeWidth={1.8}
+        strokeLinejoin="round"
+      />
+      <path d={EDGES[dock]} strokeWidth={3.2} />
+    </svg>
+  );
+}
+
 function Swatch({
   label,
   color,
@@ -243,7 +310,7 @@ function Swatch({
     <button
       type="button"
       aria-label={label}
-      title={label}
+      data-tip={label}
       aria-pressed={picked}
       onMouseDown={(e) => e.preventDefault()}
       onClick={onClick}

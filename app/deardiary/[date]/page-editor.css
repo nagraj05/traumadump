@@ -65,3 +65,80 @@
   opacity: 0.55;
   pointer-events: none;
 }
+
+/* On wide screens the writing tools can leave the header for another edge (see dock.ts). */
+@media (width >= 48rem) {
+  .entry:not([data-dock="top"]) .tools {
+    position: fixed;
+    min-height: 0;
+  }
+  .entry[data-dock="bottom"] .tools {
+    bottom: 1.25rem;
+    left: 50%;
+    translate: -50% 0;
+  }
+  .entry[data-dock="bottom"] .tools-tray {
+    top: auto;
+    bottom: 100%;
+    margin: 0 0 0.5rem;
+  }
+
+  .entry:is([data-dock="left"], [data-dock="right"]) {
+    .tools {
+      /* Centred in what the header leaves free. */
+      top: calc(50% + 2rem);
+      translate: 0 -50%;
+    }
+    .tools-row {
+      flex-direction: column;
+      max-height: calc(100svh - 6rem);
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+    .tools-row > * {
+      flex-shrink: 0;
+    }
+    .tools-divider {
+      width: 1.25rem;
+      height: 1px;
+      margin: 0.375rem 0;
+    }
+    .tools-font-short {
+      display: inline;
+    }
+    .tools-font-long {
+      display: none;
+    }
+    .tools-tray {
+      top: 0;
+      max-width: none;
+      margin: 0 0.5rem;
+    }
+    /* Its button is the last one, so it lines up with the bottom. */
+    .tools-tray-move {
+      top: auto;
+      bottom: 0;
+    }
+  }
+  .entry[data-dock="left"] {
+    .tools {
+      left: 0.5rem;
+    }
+    .tools-tray {
+      left: 100%;
+    }
+  }
+  .entry[data-dock="right"] {
+    .tools {
+      right: 0.75rem;
+    }
+    .tools-tray {
+      left: auto;
+      right: 100%;
+    }
+    /* Keeps the writing out from under the tools. */
+    main {
+      padding-right: max(5vw, 5.5rem);
+    }
+  }
+}

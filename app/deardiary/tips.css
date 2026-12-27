@@ -1,0 +1,74 @@
+/* A scrap of sticky note with the button's name on it. */
+.tip {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  overflow: visible;
+  padding: 0.3rem 0.7rem 0.35rem;
+  border-radius: 0.6rem 0.45rem 0.65rem 0.4rem;
+  background: #ffe27a;
+  color: #17237a;
+  box-shadow: 0 10px 20px -8px rgb(6 10 40 / 0.5);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.tip:popover-open {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+.tip-label {
+  font-family: var(--font-hand);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+.tip-keys {
+  padding: 0.2rem 0.4rem;
+  border-radius: 0.35rem 0.3rem 0.4rem 0.3rem;
+  background: rgb(23 35 122 / 0.12);
+  font-size: 0.75rem;
+  line-height: 1;
+  font-weight: 700;
+}
+.tip-keys[hidden] {
+  display: none;
+}
+
+.tip::after {
+  content: "";
+  position: absolute;
+  width: 0.65rem;
+  height: 0.65rem;
+  background: inherit;
+  border-radius: 0.12rem;
+  translate: -50% -50%;
+  rotate: 45deg;
+}
+.tip[data-side="bottom"]::after {
+  top: 1px;
+  left: var(--tail);
+}
+.tip[data-side="top"]::after {
+  top: calc(100% - 1px);
+  left: var(--tail);
+}
+.tip[data-side="right"]::after {
+  top: var(--tail);
+  left: 1px;
+}
+.tip[data-side="left"]::after {
+  top: var(--tail);
+  left: calc(100% - 1px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tip:popover-open {
+    animation: tip-stick 0.22s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+}
+@keyframes tip-stick {
+  from {
+    opacity: 0;
+    transform: scale(0.85) rotate(-4deg);
+  }
+}

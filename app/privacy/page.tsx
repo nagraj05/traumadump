@@ -39,7 +39,7 @@ export default function Privacy() {
           <b>A count of recent saves</b>, used to stop automated abuse.
         </li>
         <li>
-          <b>Your theme</b>, kept only in your own browser.
+          <b>Your theme and toolbar position</b>, kept only in your own browser.
         </li>
       </ul>
       <p>

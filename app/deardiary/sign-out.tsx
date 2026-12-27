@@ -22,7 +22,6 @@ export function SignOutButton() {
       type="button"
       disabled={leaving}
       aria-label="Sign out"
-      title="Sign out"
       onClick={() => void go()}
       className="grid h-11 min-w-9 shrink-0 cursor-pointer place-items-center rounded-full font-bold decoration-2 underline-offset-[6px] outline-offset-0 hover:underline disabled:cursor-default disabled:opacity-60 sm:min-w-20 sm:text-lg"
     >

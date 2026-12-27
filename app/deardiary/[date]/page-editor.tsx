@@ -12,6 +12,7 @@ import { parseDateKey } from "../../_lib/dates";
 import { gsap, MOTION_OK, useGSAP } from "../../_lib/gsap";
 import type { SaveResult } from "../actions";
 import { MONTHS } from "../months";
+import { useDock } from "./dock";
 import { pageFonts } from "./fonts";
 import { Icon } from "./icons";
 import { LeaveDialog } from "./leave-dialog";
@@ -60,6 +61,7 @@ export function PageEditor({
   const [everSaved, setEverSaved] = useState(initial !== null);
   const [error, setError] = useState<string | null>(null);
 
+  const dock = useDock();
   useAboveKeyboard(bar);
 
   const date = parseDateKey(dateKey)!;
@@ -160,6 +162,7 @@ export function PageEditor({
   return (
     <div
       ref={root}
+      data-dock={dock}
       className={`entry ${pageFonts} flex min-h-svh flex-col bg-paper`}
     >
       <header className="z-10 bg-paper md:sticky md:top-0 text-ink" style={{ borderTop: `5px solid ${month.cover}` }}>
@@ -183,7 +186,7 @@ export function PageEditor({
             <span className="max-md:hidden">Shelf</span>
           </Link>
 
-          <div className="max-md:flex-1 md:order-last md:col-span-2 md:min-h-12 md:justify-self-center lg:order-none lg:col-span-1">
+          <div className="tools max-md:flex-1 md:order-last md:col-span-2 md:min-h-12 md:justify-self-center lg:order-none lg:col-span-1">
             {editor && <Toolbar editor={editor} />}
           </div>
 
@@ -191,7 +194,7 @@ export function PageEditor({
             type="button"
             onClick={() => void saveNow()}
             disabled={!editor || status !== "unsaved"}
-            className={`flex h-9 shrink-0 items-center justify-center gap-1.5 justify-self-end max-md:h-11 max-md:min-w-[4.75rem] font-bold transition-colors ${
+            className={`flex h-9 shrink-0 items-center justify-center gap-1.5 justify-self-end lg:col-start-3 max-md:h-11 max-md:min-w-[4.75rem] font-bold transition-colors ${
               status === "saved"
                 ? "px-1"
                 : "cursor-pointer rounded-[1.1rem_0.85rem_1rem_0.9rem] bg-ink px-4 text-paper md:px-5 enabled:hover:opacity-85 disabled:cursor-default disabled:opacity-70"

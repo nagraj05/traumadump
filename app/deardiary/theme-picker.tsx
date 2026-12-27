@@ -16,7 +16,7 @@ export function ThemePicker() {
         type="button"
         popoverTarget={id}
         aria-label={`Theme: ${THEMES.find((t) => t.id === theme)?.label}`}
-        title="Theme"
+        data-tip="Theme"
         className="grid h-11 w-9 cursor-pointer sm:w-11 place-items-center rounded-full transition-[rotate] duration-300 outline-offset-0 hover:-rotate-12"
       >
         <svg aria-hidden viewBox="0 0 48 48" fill="none" className="size-8">

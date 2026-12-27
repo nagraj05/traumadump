@@ -134,7 +134,7 @@ export function OwnerPage({
               <legend className="text-sm font-bold">Your badge</legend>
               <div className="mt-1.5 grid grid-cols-6 justify-items-center gap-y-1">
                 {MONTHS.map((month, i) => (
-                  <label key={month.name} title={month.name} className="cursor-pointer">
+                  <label key={month.name} data-tip={month.name} className="cursor-pointer">
                     <input
                       type="radio"
                       name="badge"

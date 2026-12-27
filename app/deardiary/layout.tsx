@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./theme.css";
 import { ThemeRoot } from "./theme";
+import { Tips } from "./tips";
 
 // People's diaries are not for search engines.
 export const metadata: Metadata = { robots: { index: false, follow: false } };
@@ -17,6 +18,7 @@ export default function DiaryLayout({ children }: LayoutProps<"/deardiary">) {
     <div className="diary">
       <ThemeRoot />
       {children}
+      <Tips />
     </div>
   );
 }
