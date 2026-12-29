@@ -8,18 +8,22 @@ import StarterKit from "@tiptap/starter-kit";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { parseDateKey } from "../../_lib/dates";
+import { parseDateKey, toDateKey } from "../../_lib/dates";
 import { gsap, MOTION_OK, useGSAP } from "../../_lib/gsap";
+import { useToday } from "../../_lib/use-today";
 import type { SaveResult } from "../actions";
 import { MONTHS } from "../months";
+import { useScramble } from "../scramble";
 import { useDock } from "./dock";
 import { pageFonts } from "./fonts";
 import { Icon } from "./icons";
 import { LeaveDialog } from "./leave-dialog";
 import "../thumb-bar.css";
 import "./page-editor.css";
+import { ScatteredWords } from "./scattered-words";
 import { Toolbar } from "./toolbar";
 import { useAboveKeyboard } from "./use-above-keyboard";
+import { WandButton } from "./wand-button";
 
 // Room to leave around the caret, so the header or the phone's bottom bar never hides it.
 const CLEAR = { top: 80, right: 0, bottom: 110, left: 0 };
@@ -61,6 +65,21 @@ export function PageEditor({
   const [everSaved, setEverSaved] = useState(initial !== null);
   const [error, setError] = useState<string | null>(null);
 
+  // Pages from past days can open with their words scattered, for those who switched it on.
+  const today = useToday();
+  const scramble = useScramble();
+  const [words, setWords] = useState<"scattered" | "settling" | "settled">("scattered");
+  const covered =
+    scramble === "on" &&
+    initial !== null &&
+    today !== null &&
+    dateKey < toDateKey(today) &&
+    words !== "settled";
+  const settle = useCallback(() => setWords("settling"), []);
+  const settled = useCallback(() => setWords("settled"), []);
+  // This page is kept in memory after leaving; coming back scatters it again.
+  useEffect(() => () => setWords("scattered"), []);
+
   const dock = useDock();
   useAboveKeyboard(bar);
 
@@ -70,7 +89,6 @@ export function PageEditor({
   const editor = useEditor({
     extensions,
     content: initial,
-    autofocus: "end",
     immediatelyRender: false,
     editorProps: {
       attributes: { "aria-label": "Diary entry", role: "textbox", "aria-multiline": "true" },
@@ -82,6 +100,17 @@ export function PageEditor({
       setStatus("unsaved");
     },
   });
+
+  useEffect(() => {
+    if (!editor) return;
+    editor.setEditable(!covered, false);
+    if (covered) return;
+    if (words !== "settled") editor.commands.focus("end");
+    // Just read: leave the page where it is, and a phone's keyboard down.
+    else if (window.matchMedia("(pointer: fine)").matches) {
+      editor.commands.focus("end", { scrollIntoView: false });
+    }
+  }, [editor, covered, words]);
 
   /** Resolves to true once everything on the page is stored. */
   const saveNow = useCallback(async () => {
@@ -187,14 +216,15 @@ export function PageEditor({
           </Link>
 
           <div className="tools max-md:flex-1 md:order-last md:col-span-2 md:min-h-12 md:justify-self-center lg:order-none lg:col-span-1">
-            {editor && <Toolbar editor={editor} />}
+            {editor && !covered && <Toolbar editor={editor} />}
+            {covered && <WandButton waving={words === "settling"} onWave={settle} />}
           </div>
 
           <button
             type="button"
             onClick={() => void saveNow()}
             disabled={!editor || status !== "unsaved"}
-            className={`flex h-9 shrink-0 items-center justify-center gap-1.5 justify-self-end lg:col-start-3 max-md:h-11 max-md:min-w-[4.75rem] font-bold transition-colors ${
+            className={`${covered ? "hidden" : "flex"} h-9 shrink-0 items-center justify-center gap-1.5 justify-self-end lg:col-start-3 max-md:h-11 max-md:min-w-[4.75rem] font-bold transition-colors ${
               status === "saved"
                 ? "px-1"
                 : "cursor-pointer rounded-[1.1rem_0.85rem_1rem_0.9rem] bg-ink px-4 text-paper md:px-5 enabled:hover:opacity-85 disabled:cursor-default disabled:opacity-70"
@@ -225,7 +255,7 @@ export function PageEditor({
       </header>
 
       <main
-        className="ruled flex-1 pt-[calc(var(--rule)*2)] pr-[5vw] pb-[calc(var(--rule)*3)] max-md:pb-[calc(env(safe-area-inset-bottom)+7rem)] pl-(--margin-x)"
+        className="ruled flex-1 overflow-x-clip pt-[calc(var(--rule)*2)] pr-[5vw] pb-[calc(var(--rule)*3)] max-md:pb-[calc(env(safe-area-inset-bottom)+7rem)] pl-(--margin-x)"
         onClick={(e) => {
           if (e.target === e.currentTarget) editor?.commands.focus("end");
         }}
@@ -241,7 +271,15 @@ export function PageEditor({
             year: "numeric",
           })}
         </h1>
-        <EditorContent editor={editor} className="entry-body max-w-[46rem] text-ink" />
+        <div className="relative max-w-[46rem]">
+          <EditorContent
+            editor={editor}
+            className={`entry-body text-ink ${covered ? "opacity-0" : ""}`}
+          />
+          {editor && covered && (
+            <ScatteredWords settling={words === "settling"} onSettle={settle} onSettled={settled} />
+          )}
+        </div>
       </main>
 
       <LeaveDialog

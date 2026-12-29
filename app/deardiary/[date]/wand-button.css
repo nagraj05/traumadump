@@ -1,0 +1,88 @@
+.wand-button {
+  position: absolute;
+  right: 0.25rem;
+  bottom: calc(100% + 0.75rem);
+  display: grid;
+  place-items: center;
+  width: 3.75rem;
+  height: 3.55rem;
+  border-radius: 48% 52% 45% 55% / 55% 47% 53% 45%;
+  background: #ffe27a;
+  color: #17237a;
+  outline-offset: 4px;
+  cursor: pointer;
+  box-shadow:
+    inset 0 0 0 3px #ffe27a,
+    inset 0 0 0 4.5px #17237a,
+    0 14px 26px -10px rgb(6 10 40 / 0.55);
+  transition:
+    opacity 0.35s 0.3s,
+    scale 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.wand-button svg {
+  width: 1.9rem;
+  overflow: visible;
+}
+.wand-button:active {
+  scale: 0.95;
+}
+.wand-button:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.wand {
+  transform-origin: 8px 40px;
+  transition: rotate 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.wand-button:hover .wand {
+  rotate: -9deg;
+}
+.wand-button:disabled .wand {
+  rotate: 24deg;
+}
+
+.spark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spark 2.4s ease-in-out infinite;
+}
+.spark:nth-child(2) {
+  animation-delay: -0.8s;
+}
+.spark:nth-child(3) {
+  animation-delay: -1.6s;
+}
+@keyframes spark {
+  50% {
+    scale: 0.35;
+    rotate: 45deg;
+  }
+}
+
+@media (width >= 48rem) {
+  /* Moved tools are shifted with translate, which would drag the wand along. */
+  .entry[data-dock] .tools:has(> .wand-button) {
+    translate: none;
+  }
+  .wand-button {
+    position: fixed;
+    right: auto;
+    bottom: 2rem;
+    left: 50%;
+    width: 4.75rem;
+    height: 4.5rem;
+    margin-left: -2.375rem;
+  }
+  .wand-button svg {
+    width: 2.4rem;
+  }
+  .wand-button:hover:enabled:not(:active) {
+    scale: 1.08;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spark {
+    animation: none;
+  }
+}

@@ -9,6 +9,7 @@ import type { SaveResult } from "../actions";
 import { Badge } from "../badge";
 import { Doodle } from "../doodles";
 import { MONTHS } from "../months";
+import { chooseScramble, useScramble } from "../scramble";
 import { SignOutButton } from "../sign-out";
 import { ThemePicker } from "../theme-picker";
 import type { Owner, OwnerChange } from "../use-owner";
@@ -51,6 +52,7 @@ export function OwnerPage({
   onDelete: () => Promise<SaveResult>;
 }) {
   const today = useToday();
+  const scramble = useScramble();
   const deleteDialog = useRef<HTMLDialogElement>(null);
   const [name, setName] = useState(owner.name);
   const [doodle, setDoodle] = useState(owner.doodle);
@@ -188,6 +190,27 @@ export function OwnerPage({
               Password and security
             </button>
           </div>
+          <label className="mt-5 flex w-fit max-w-[24rem] cursor-pointer items-start gap-3">
+            <input
+              type="checkbox"
+              role="switch"
+              className="peer sr-only"
+              checked={scramble === "on"}
+              onChange={(e) => chooseScramble(e.target.checked ? "on" : "off")}
+            />
+            <span
+              aria-hidden
+              className="mt-0.5 flex h-6 w-11 shrink-0 items-center rounded-[1rem_0.8rem_0.95rem_0.85rem] border-2 border-current p-0.5 transition-colors peer-checked:bg-desk-text peer-focus-visible:outline-3 peer-focus-visible:outline-offset-3 *:transition-transform peer-checked:*:translate-x-5 peer-checked:*:bg-desk"
+            >
+              <span className="size-4 rounded-[48%_52%_45%_55%/55%_47%_53%_45%] bg-current" />
+            </span>
+            <span>
+              <b className="block text-sm">Scramble my past pages</b>
+              <span className="block text-sm leading-snug">
+                Their words open scattered until you put them in order. Saved in this browser.
+              </span>
+            </span>
+          </label>
           <p className="mt-4 flex flex-wrap gap-x-5 text-sm font-medium">
             <button
               type="button"
