@@ -42,7 +42,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               fontFamily: "var(--font-familjen)",
               borderRadius: "0.6rem",
             },
-            options: { privacyPageUrl: "/privacy", termsPageUrl: "/terms" },
+            options: {
+              privacyPageUrl: "/privacy",
+              termsPageUrl: "/terms",
+              // Only hides the "Development mode" label. With test keys Clerk's limits still apply.
+              unsafe_disableDevelopmentModeWarnings: true,
+            },
           }}
           localization={{
             signIn: {
