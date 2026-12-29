@@ -44,8 +44,26 @@ export default function Privacy() {
       </ul>
       <p>
         We use this to run your diary, keep it secure and answer you when you write to us. Cookies keep
-        you signed in. There are no adverts and no analytics. We don’t sell your data, and we don’t use
+        you signed in. There are no adverts. We don’t sell your data, and we don’t use
         your pages to train AI.
+      </p>
+
+      <h2>Counting visits</h2>
+      <p>
+        We use Vercel Web Analytics to see how many people visit and which parts of the site they use,
+        including the diary once you are signed in. For each page you open, it may record:
+      </p>
+      <ul>
+        <li>the page and the time</li>
+        <li>the site that sent you here, if any</li>
+        <li>your rough location, such as your city</li>
+        <li>your type of device, system and browser</li>
+      </ul>
+      <p>
+        It never gets what you write, your name or your email address. If you open a diary page, it is
+        told that a page was opened but not which date. It doesn’t use cookies. Vercel tells visitors
+        apart with a code made from the request, which resets every day, so it can’t follow you from one
+        day to the next.
       </p>
 
       <h2>What you write may be sensitive</h2>
@@ -100,7 +118,7 @@ export default function Privacy() {
             </th>
             <td>
               Hosts the site and runs its code. Like any host, it sees technical details such as your IP
-              address.
+              address. It also counts visits, as described above.
             </td>
           </tr>
         </tbody>
@@ -138,6 +156,13 @@ export default function Privacy() {
           <tr>
             <th scope="row">Sign-in and hosting logs</th>
             <td>For as long as Clerk and Vercel keep them, as their policies explain.</td>
+          </tr>
+          <tr>
+            <th scope="row">Visit counts</th>
+            <td>
+              For as long as Vercel keeps them. They aren’t linked to your account, so deleting it
+              doesn’t remove them.
+            </td>
           </tr>
           <tr>
             <th scope="row">Emails you send us</th>

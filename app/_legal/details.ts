@@ -5,5 +5,5 @@ export const CONTACT_EMAIL = "ntadingi5@gmail.com";
 
 // When each page last changed in a way that matters. Changing either date asks everyone
 // to read and accept again before they can go on writing.
-export const PRIVACY_VERSION = "2026-12-27";
+export const PRIVACY_VERSION = "2026-12-29";
 export const TERMS_VERSION = "2026-12-27";

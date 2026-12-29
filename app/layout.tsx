@@ -1,6 +1,7 @@
 import { ClerkProvider } from "@clerk/nextjs";
 import type { Metadata } from "next";
 import { Familjen_Grotesk, Reenie_Beanie } from "next/font/google";
+import { VisitCounter } from "./analytics";
 import "./globals.css";
 import "./clerk.css";
 
@@ -60,6 +61,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           {children}
         </ClerkProvider>
+        <VisitCounter />
       </body>
     </html>
   );
