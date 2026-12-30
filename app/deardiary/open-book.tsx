@@ -78,8 +78,7 @@ export function OpenBook({
         .to(book.current, { rotationY: -24, duration: 0.45, ease: "power1.out" }, 0)
         .to(book.current, { rotationY: 0, rotationX: 5, duration: 0.55, ease: "power2.inOut" }, 0.45)
         .to(carrier.current, { x: spread, duration: 0.9, ease: "power2.inOut" }, 0.95)
-        .to("[data-cover]", { rotationY: -176, duration: 1, ease: "power2.inOut" }, 0.95)
-        .from("[data-close]", { autoAlpha: 0, duration: 0.3 }, 1.6);
+        .to("[data-cover]", { rotationY: -176, duration: 1, ease: "power2.inOut" }, 0.95);
 
       // Cross off the written days one by one, as the cover clears the page.
       const slashes = gsap.utils.toArray("[data-slash]", dialog.current);
@@ -121,7 +120,7 @@ export function OpenBook({
       tabIndex={-1}
       className="open-book-dialog m-0 h-dvh max-h-none w-screen max-w-none overflow-clip bg-transparent outline-none"
     >
-      <div data-dim onClick={close} className="absolute inset-0 bg-[#0f1a5c]/92" />
+      <div data-dim onClick={close} className="absolute inset-0 cursor-pointer bg-[#0f1a5c]/92" />
       <div className="pointer-events-none absolute inset-0 grid place-items-center [transform-style:preserve-3d]">
         <div ref={carrier} className="open-book pointer-events-auto">
           <Book ref={book} index={index} year={year} page={
@@ -135,13 +134,10 @@ export function OpenBook({
             } />
         </div>
       </div>
-      <button
-        type="button"
-        data-close
-        onClick={close}
-        className="absolute top-5 right-[4vw] cursor-pointer border-b-2 border-current py-1 text-lg font-medium text-[#e4e9ff] md:hover:text-white max-md:inset-x-0 max-md:top-auto max-md:bottom-[calc(env(safe-area-inset-bottom)+1.5rem)] max-md:mx-auto max-md:w-fit max-md:rounded-[1.5rem_1.25rem_1.45rem_1.3rem] max-md:border-0 max-md:bg-[#e4e9ff] max-md:px-8 max-md:py-3.5 max-md:font-bold max-md:text-[#0f1a5c]"
-      >
-        Put it back
+      {/* Tapping beside the book or pressing Escape closes it. A screen reader can't find
+          "beside", so it gets a button. */}
+      <button type="button" tabIndex={-1} onClick={close} className="sr-only">
+        Close the book
       </button>
       {turning && (
         <PageLoader label="Finding your page…" className="page-loader-enter absolute inset-0" />
