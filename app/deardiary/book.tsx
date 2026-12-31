@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode, Ref } from "react";
+import { memo, type CSSProperties, type ReactNode } from "react";
 import { CoverArt } from "./cover-art";
 import { MONTHS } from "./months";
 
@@ -6,17 +6,15 @@ import { MONTHS } from "./months";
  * A closed book as a real box: six faces around its own centre, front cover
  * towards the viewer. Size it by setting --h on a parent.
  */
-export function Book({
+export const Book = memo(function Book({
   index,
   year,
-  ref,
   page,
   ribbon = false,
 }: {
   /** 0 for January. */
   index: number;
   year?: number;
-  ref?: Ref<HTMLDivElement>;
   /** What the first page shows once the cover is opened. */
   page?: ReactNode;
   ribbon?: boolean;
@@ -24,7 +22,6 @@ export function Book({
   const month = MONTHS[index];
   return (
     <div
-      ref={ref}
       className="book"
       style={
         {
@@ -55,4 +52,4 @@ export function Book({
       </div>
     </div>
   );
-}
+});

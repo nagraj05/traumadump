@@ -1,0 +1,127 @@
+/* The three views that aren't books. On a desktop each fits the window without scrolling. */
+.view-month {
+  display: block;
+  width: 100%;
+  cursor: pointer;
+  text-align: left;
+  outline-offset: 4px;
+}
+.view-month:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+.view-month svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.view-label {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.35rem;
+  line-height: 1.5rem;
+  font-weight: 500;
+}
+
+/* The pile: one long floor, or shorter ones on smaller screens. */
+.pile {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: end;
+  row-gap: 1.75rem;
+}
+.pile .view-label {
+  justify-content: center;
+}
+
+/* The line: no gaps between months, so the pen never lifts within a row. */
+.line-year {
+  --pen: #ffd05c;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  row-gap: 1rem;
+  margin-inline: auto;
+}
+:root[data-diary-theme="paper"] .line-year {
+  --pen: #e5484d;
+}
+.line-year .view-label {
+  margin-top: 0;
+}
+
+.stars-year {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.75rem 1.5rem;
+}
+:root[data-diary-theme="paper"] .star {
+  /* White stars would vanish on paper, so there they are drawn in ink. */
+  fill: #2135b8 !important;
+}
+
+@media (width >= 40rem) {
+  .pile {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .line-year {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .stars-year {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (width >= 64rem) {
+  .pile {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  /* 19.5rem is the header, the labels and the gaps; 2.63 is a month's shape. */
+  .line-year {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    max-width: calc((100svh - 19.5rem) / 3 * 2.63 * 4);
+  }
+  .stars-year {
+    grid-template-columns: repeat(6, min((92vw - 5 * 1.5rem) / 6, (100svh - 18.2rem) / 2));
+    justify-content: space-between;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .star-twinkle {
+    animation: star-twinkle 4s ease-in-out infinite;
+  }
+}
+@keyframes star-twinkle {
+  50% {
+    opacity: 0.7;
+  }
+}
+
+/* A month's page when it isn't in a book. */
+.open-sheet {
+  position: relative;
+  width: calc(var(--h) * 0.72);
+  height: var(--h);
+  color: var(--ink);
+}
+.sheet-paper {
+  position: relative;
+  height: 100%;
+  background: var(--paper);
+}
+.sheet-token {
+  position: absolute;
+  inset: 0;
+  width: 72%;
+  margin: auto;
+  overflow: visible;
+  pointer-events: none;
+}
+/* Kept as finished pictures while they move, so nothing is drawn again on the way. */
+.open-sheet,
+.sheet-paper,
+.sheet-token {
+  will-change: transform, opacity;
+}
+/* Nothing moves behind an open month, which leaves all the time for the month itself. */
+main:has(.open-book-dialog[open]) :is(.backdrop *, .star-twinkle) {
+  animation-play-state: paused;
+}

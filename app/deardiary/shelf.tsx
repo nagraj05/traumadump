@@ -2,20 +2,34 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useRef, useState, useTransition, type ReactNode } from "react";
+import { memo, useCallback, useMemo, useRef, useState, useTransition, type ComponentType, type ReactNode } from "react";
 import { FIRST_YEAR, toDateKey } from "../_lib/dates";
 import { useToday } from "../_lib/use-today";
-import { Book } from "./book";
-import { MONTHS } from "./months";
+import { MOTION_OK } from "../_lib/gsap";
+import { leaveView, rememberDays } from "./leave-view";
 import { OpenBook } from "./open-book";
+import { OpenSheet } from "./open-sheet";
 import { PageLoader } from "./page-loader";
 import "./shelf.css";
 import { SignOutButton } from "./sign-out";
 import { ThemePicker } from "./theme-picker";
 import "./thumb-bar.css";
-import { useLivingBooks } from "./use-living-books";
 import { useOwner } from "./use-owner";
+import { BooksView } from "./view-books";
+import { LineView } from "./view-line";
+import { ViewPicker } from "./view-picker";
+import { PileView } from "./view-pile";
+import { StarsView } from "./view-stars";
+import { chooseView, useView, type MonthInfo, type Origins, type View, type ViewProps } from "./views";
 import { YearDial } from "./year-dial";
+
+// Memoised: a view is a lot of drawing, and nothing in it changes when the page around it does.
+const SHOWN: Record<View, ComponentType<ViewProps>> = {
+  books: memo(BooksView),
+  pile: memo(PileView),
+  line: memo(LineView),
+  stars: memo(StarsView),
+};
 
 const pages = (count: number) => `${count} ${count === 1 ? "page" : "pages"}`;
 
@@ -30,12 +44,18 @@ export function Shelf({
   name: string;
   children: ReactNode;
 }) {
-  const root = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const origins: Origins = useRef(null);
   const today = useToday();
   // The browser hears about a new name first, right after it is changed.
   const firstName = (useOwner()?.owner.name ?? name).trim().split(/\s+/)[0];
   const [picked, setPicked] = useState<number | null>(null);
   const [opened, setOpened] = useState<{ index: number; from: DOMRect } | null>(null);
+
+  const open = useCallback(
+    (index: number, from: DOMRect) => setOpened({ index, from }),
+    [],
+  );
 
   const router = useRouter();
   const [turning, startTurning] = useTransition();
@@ -48,19 +68,50 @@ export function Shelf({
       thisYear ? Array.from({ length: thisYear - FIRST_YEAR + 1 }, (_, i) => FIRST_YEAR + i) : [],
     [thisYear],
   );
-  const counts = useMemo(() => {
-    const perMonth = Array<number>(12).fill(0);
-    for (const key of written) {
-      if (Number(key.slice(0, 4)) === year) perMonth[Number(key.slice(5, 7)) - 1] += 1;
-    }
-    return perMonth;
-  }, [written, year]);
-  const total = counts.reduce((sum, n) => sum + n, 0);
+  const months = useMemo(
+    () =>
+      Array.from({ length: 12 }, (_, index): MonthInfo => {
+        const prefix = `${year}-${String(index + 1).padStart(2, "0")}-`;
+        const days = written.filter((key) => key.startsWith(prefix)).sort();
+        const ahead = Boolean(today && year && new Date(year, index, 1) > today);
+        const current = Boolean(today && year === thisYear && today.getMonth() === index);
+        const status = ahead
+          ? "Not yet"
+          : days.length
+            ? pages(days.length)
+            : current
+              ? "This month"
+              : "Empty";
+        return { days, ahead, current, status };
+      }),
+    [written, year, thisYear, today],
+  );
+  const total = months.reduce((sum, { days }) => sum + days.length, 0);
 
-  useLivingBooks(root, year);
+  const pickYear = (next: number) => {
+    // Another year's days were never on screen, so they have nowhere to fly from.
+    origins.current = null;
+    setPicked(next);
+  };
+
+  const view = useView();
+  // The old view stays until it has cleared itself off the desk.
+  const [leaving, setLeaving] = useState<View | null>(null);
+  const shown = leaving ?? view;
+  const Shown = SHOWN[shown];
+
+  const switchTo = (next: View) => {
+    chooseView(next);
+    // Already on its way out: the new choice is what comes in.
+    if (leaving || next === shown) return;
+    if (!stage.current || !window.matchMedia(MOTION_OK).matches) return;
+    origins.current = rememberDays(stage.current);
+    setLeaving(shown);
+    leaveView(stage.current, shown, next).eventCallback("onComplete", () => setLeaving(null));
+  };
 
   return (
-    <div ref={root} className="flex min-h-svh flex-col px-[max(4vw,env(safe-area-inset-left),env(safe-area-inset-right))] pt-[max(1.5rem,4vh)] pb-16 max-md:pb-[calc(env(safe-area-inset-bottom)+7.25rem)] lg:py-6">
+    <div className="flex min-h-svh flex-col px-[max(4vw,env(safe-area-inset-left),env(safe-area-inset-right))] pt-[max(1.5rem,4vh)] pb-16 max-md:pb-[calc(env(safe-area-inset-bottom)+7.25rem)] lg:py-6">
       <header className="on-scene flex min-h-20 items-center justify-between gap-3">
         <div>
           <h1 className="wrap-anywhere text-[2rem] leading-none font-bold tracking-[-0.04em] sm:text-5xl">
@@ -75,7 +126,7 @@ export function Shelf({
           <SignOutButton />
         </div>
         <div className="thumb-bar thumb-nav flex shrink-0 items-center md:gap-6">
-          {year && <YearDial years={years} value={year} onChange={setPicked} />}
+          {year && <YearDial years={years} value={year} onChange={pickYear} />}
           {todayHref && (
             <Link
               href={todayHref}
@@ -98,6 +149,7 @@ export function Shelf({
               Today
             </Link>
           )}
+          <ViewPicker value={view} onChoose={switchTo} />
           <ThemePicker />
           <div className="max-md:hidden">
             <SignOutButton />
@@ -106,57 +158,31 @@ export function Shelf({
         </div>
       </header>
 
-      <div className="mt-8 lg:my-auto lg:pt-6">
-        <ol className="library grid grid-cols-3 gap-x-5 gap-y-8 sm:grid-cols-4 sm:gap-x-10 sm:gap-y-10">
-          {MONTHS.map((month, index) => {
-            const ahead = Boolean(today && year && new Date(year, index, 1) > today);
-            const current = year === thisYear && today?.getMonth() === index;
-            const status = ahead
-              ? "Not yet"
-              : counts[index]
-                ? pages(counts[index])
-                : current
-                  ? "This month"
-                  : "Empty";
-            return (
-              <li key={month.name} data-intro className="cover-slot">
-                <button
-                  type="button"
-                  disabled={!today || ahead}
-                  aria-label={`${month.name} ${year ?? ""}, ${status}`}
-                  className="cover-button block w-full cursor-pointer text-left outline-offset-8 disabled:cursor-default disabled:opacity-40"
-                  onClick={(e) =>
-                    setOpened({
-                      index,
-                      from: e.currentTarget.querySelector(".cover-book")!.getBoundingClientRect(),
-                    })
-                  }
-                >
-                  {/* Hidden here, not on the slot: GSAP owns the slot's visibility. */}
-                  <span
-                    aria-hidden
-                    className={`cover-book block ${opened?.index === index ? "invisible" : ""}`}
-                  >
-                    <Book index={index} year={year} ribbon={current} />
-                  </span>
-                  <span className="on-scene mt-3 block font-medium lg:mt-2 lg:leading-6">{status}</span>
-                </button>
-              </li>
-            );
-          })}
-        </ol>
+      <div ref={stage} className={`mt-8 lg:pt-6 ${shown === "pile" ? "lg:mt-auto" : "lg:my-auto"}`}>
+        <Shown
+          year={year}
+          today={today}
+          months={months}
+          // Only these two lift something out of the view.
+          opened={shown === "books" || shown === "pile" ? opened?.index : undefined}
+          origins={origins}
+          onOpen={open}
+        />
       </div>
 
-      {opened && today && year && (
-        <OpenBook
-          index={opened.index}
-          year={year}
-          from={opened.from}
-          today={today}
-          written={written}
-          onClosed={() => setOpened(null)}
-        />
-      )}
+      {opened &&
+        today &&
+        year &&
+        (shown === "books" ? (
+          <OpenBook {...opened} {...{ year, today, written }} onClosed={() => setOpened(null)} />
+        ) : (
+          <OpenSheet
+            {...opened}
+            {...{ year, today, written }}
+            shape={shown}
+            onClosed={() => setOpened(null)}
+          />
+        ))}
       {turning && (
         <PageLoader label="Finding your page…" className="page-loader-enter fixed inset-0 z-30" />
       )}
