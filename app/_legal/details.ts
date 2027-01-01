@@ -1,7 +1,7 @@
 /** Who runs the site, as shown on the privacy and terms pages. */
-export const OPERATOR = "Nagraj Tadingi";
+export const OPERATOR = "Trauma Dump";
 /** Where people can write to about their data. It is shown publicly. */
-export const CONTACT_EMAIL = "ntadingi5@gmail.com";
+export const CONTACT_EMAIL = "traumadumponline@gmail.com";
 
 // When each page last changed in a way that matters. Changing either date asks everyone
 // to read and accept again before they can go on writing.
